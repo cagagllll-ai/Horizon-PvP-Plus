@@ -1,50 +1,44 @@
-# Horizon PvP+ — launcher installation path
+# Horizon PvP+ Android installation path
 
-**Evidence source:** the user's Horizon Android Mods-page screenshot and the pinned Horizon source documentation at `GoyDevv/Horizon-Android` commit `f1a105d2745a866fe287a8159738c0a20421f772`.
+## Verified from the user's launcher
 
-## What the user's launcher visibly supports
+The user's Horizon Android 1.0.1 Mods page screenshot shows:
+- Import file
+- Open folder
+- Search field text: "Search mods or paste .hmod HTTPS link..."
 
-The Mods page shows:
-- Search field with the prompt "Search mods or paste .hmod HTTPS link..."
-- An **Open folder** action
-- An **Import file** action
-- Browseable Horizon built-in mods
+The .hmod URL field is not the native-mod installation control. Use Import file for the native .hnmod source bundle.
 
-This confirms a content-mod browsing/import workflow. It does not, by itself, prove that the same HTTPS field accepts native `.hnmod` packages.
+## Official Android native-mod workflow (pinned Horizon source)
 
-## Native mods are a different package type
+The pinned source's docs/horizon-native-mods.md describes this Android flow:
 
-The pinned Horizon docs distinguish:
-- `.hmod`: content package (data/assets; no native code by itself)
-- `.hnmod`: native Rust/horizon-mixins bundle
+1. Import/open an .hnmod in Horizon. It is stored in horizon-native-mods/.
+2. The mod appears on the Mods page with a Compile button.
+3. After the player reviews and accepts the native-code warning, Horizon sends the bundle to its HTTPS build service.
+4. The service compiles the Android game library, returns it with a SHA-256 digest, and Horizon verifies it.
+5. The selected library is used on the next start. The original APK is not replaced.
 
-The pinned docs also describe installing a native mod from a GitHub repository/release through the launcher's **Add from GitHub** flow. A GitHub release asset for a native mod is `.hnmod`; a release containing only a content `.hmod` is not the native code install path.
+The build service performs the Rust/NDK build; the phone does not compile the game locally. This flow is documented in docs/horizon-native-mods.md at the pinned Horizon revision.
 
-A native source folder can also be installed/built through the launcher's native-build workflow. The documented CLI includes:
-```sh
-horizon-launcher native-build [FOLDER] --instance NAME --trust-native-code
-```
-The exact launcher UI/CLI exposed by the user's installed Android build must be verified before giving step-by-step install instructions.
+## Native trust
 
-## Safety and version checks
+Native mods run with the game's privileges. Only the user can approve the native-code trust warning. Never automate or imply approval.
 
-Native mods execute with the game's privileges. The launcher presents a trust notice and requires the player to explicitly approve the native build. An assistant must never supply or imply that approval.
+## Project package contract
 
-Before any installation:
-1. Confirm the installed Horizon build ID/source revision, not just the short version label.
-2. Review the complete native source and its dependencies.
-3. Build against the exact compatible Horizon revision.
-4. Verify the output package type and checksum.
-5. Have the user explicitly approve the launcher's native-code trust warning.
+- Package type: .hnmod (native source bundle).
+- Root manifest: horizon-native.json.
+- Native source path: mixins/horizon_pvp_plus/.
+- The source folder contains horizon-mixin.toml and the Rust API crate.
+- Android compilation is performed by Horizon's build service, not by this GitHub package workflow.
 
-## Current project status
+## Compatibility pins
 
-Horizon PvP+ is still source code. No verified `.hnmod` release asset or Android-installable package has been produced. Do not ask the user to paste a guessed URL or import a source folder as if it were a finished package.
+- Horizon: f1a105d2745a866fe287a8159738c0a20421f772.
+- Minecraft: 26.3.
+- horizon-mixins: 1e758beab4f00b7ab82183f5b4a7ec4f42599a98 (from the pinned Android native build script).
 
-## Next engineering steps
+## Current status
 
-1. Verify the current native bundle template and package contract at the pinned source.
-2. Make CI build the actual `.hnmod` bundle using the same native bundle rules as Horizon.
-3. Inspect the generated archive structure and run the equivalent package validation.
-4. Publish a versioned GitHub Release only after successful build and source review.
-5. Guide the user to the launcher's native-mod/GitHub install flow after confirming it exists in their installed build.
+The repository can produce a source .hnmod archive. That archive is not yet a successful Android game build. Import it only after the package workflow passes and the user has reviewed the source. After import, the user must personally decide whether to trust and compile it.
