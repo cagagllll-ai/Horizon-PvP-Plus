@@ -164,7 +164,6 @@ impl HorizonPvpPlus {
                 98.0,
                 KEY_SPACE.load(Ordering::Relaxed),
             );
-    
         }
         if Self::setting_enabled(host, "show_mouse_buttons") {
             let (cx, cy) = event.corners.place(corner, 116.0, 27.0);
