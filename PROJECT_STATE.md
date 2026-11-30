@@ -1,53 +1,55 @@
 # Horizon PvP+ — Project State
 
 ## Product
-A unified, modular client-side enhancement suite for Horizon Android. The uploaded Glasswurst screenshot is a visual reference only; use original Horizon PvP+ branding and do not copy its assets or cheat functionality.
+A unified, modular client-side enhancement suite for Horizon Android. Use original Horizon PvP+ branding; the supplied discontinued-client image is a design reference only.
 
 Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 
 ## Target
-- User-reported app: Horizon Android `1.0.1-dev.119`.
-- Reported source commit: `f1a105d2745a866fe287a8159738c0a20421f772`.
-- Upstream fork: `GoyDevv/Horizon-Android`.
-- Project repo: `cagagllll-ai/Horizon-PvP-Plus`, branch `main`.
+- User-reported launcher: Horizon Android `1.0.1-dev.119` (confirm exact installed build before runtime assumptions).
+- Horizon source pin: `GoyDevv/Horizon-Android@f1a105d2745a866fe287a8159738c0a20421f772`.
+- Native hook API requirement: 111.
+- Project repository: `cagagllll-ai/Horizon-PvP-Plus`, branch `main`.
+- Latest reviewed native source commit: `4dabc3d28dfce998dfb2b98ed6ffc9cbb1474134`.
 
 ## Architecture
-- Current code mods use native trait mods / mixin bundles built into the game by Horizon's launcher. The old `horizon-mod-sdk` WASM route is legacy and no longer runs.
-- Native API 111 exposes a mod-owned standalone screen, GUI batch drawing, screen mouse input, scroll, keys and character input. The prototype uses screen render, mouse and key hooks; Android touch is routed into pointer/mouse events. See `docs/GUI_FEASIBILITY.md`.
-- The native prototype lives in `native/horizon_pvp_plus/`, uses the target fork/commit as its `horizon-client` dependency, and opens from `/horizonpvp`. The pinned Horizon source documents native bundle distribution as `.hnmod`; `.hmod` is primarily the content-mod format. The user's Mods-page `.hmod HTTPS link` field is not confirmed to accept `.hnmod`; use the documented native import flow.
-- GitHub Actions runs `cargo fmt --check`, metadata validation, `cargo check` and crate tests, plus a separate source `.hnmod` packager. The latest run passed and uploaded an artifact. This is not the launcher's full Android native build or on-device validation.
-- Native mods are privileged code with the player's rights and always on in the resulting game build. Explicit trust is required. Do not install/build/trust on the user's instance without approval.
+- Supported implementation is a native Rust trait mod / mixin bundle built by Horizon. The legacy `horizon-mod-sdk` WASM route is not the production path.
+- Native bundle is `.hnmod`, distinct from `.hmod`. Import/open the `.hnmod` through the documented native-mod flow; Horizon compiles it into the selected game build. Do not patch or replace the APK.
+- Native mods are privileged code with the game's rights and require explicit user trust. Never build/trust/install without the user reviewing and approving the source.
+- API 111 supports the mod-owned screen, screen rendering/input, global key events and HUD drawing. Android touch is routed through pointer/mouse events, but actual device behavior still needs validation.
 
-## Prototype status
-- [x] Native trait-mod bundle structure created from the pinned source's `--template native` template contract.
-- [ ] Command hook opens the mod-owned screen on device; user reported `/horizonpvp` returns `Unknown or incomplete command`.
-- [x] Render hook draws the initial dark glass panel and category/module list.
-- [x] Mouse hook handles category and module selection.
-- [x] Register `/horizonpvp` and add a close control.
-- [x] Add a 15-entry planned module catalog across all seven categories.
-- [x] Source contains command registration/handling hooks and an in-panel close control; runtime command registration is not verified and failed in the user's test.
-- [x] Expand the planned module catalog across all seven categories (15 entries; all explicitly inactive).
-- [ ] Confirm `NativeScreenView.rect` coordinate semantics on-device.
-- [x] Base native screen prototype passed `cargo check` at commit `d782ad38ba623fb194b4922542fa705cdcbe2e6c`.
-- [x] Latest native API CI run passed formatting, metadata validation, `cargo check` and crate tests at audit HEAD `575d4fe6b049f2af429680d779319d00a2edf77c`.
-- [ ] Test on device: opening, drawing, taps, scroll, keyboard/IME and Escape/back. The first user test failed at command recognition; no menu render/touch test has passed.
-- [x] Add `horizon-native.json` with the exact Horizon, Minecraft and Android build-service horizon-mixins pins.
-- [x] Add a source `.hnmod` packager and a GitHub Actions workflow that uploads the archive as a downloadable artifact.
-- [x] Package workflow succeeded and uploaded `horizon-pvp-plus-hnmod`; artifact is a source archive, not a compiled Android game library.
-- [x] Confirm the pinned official Android source documents Import/Open `.hnmod` → Compile → HTTPS build service → SHA-256-verified library → next-start swap, without replacing the APK.
-- [ ] Verify the installed app UI presents the Compile action after import.
-- [x] Add global Right Ctrl key-down toggle using pinned API 111 `Hooks::key`; runtime behavior still requires device validation.
-- [x] Fix silent command screen-open failure handling: failed open returns `Flow::Continue`; hook dispatch/runtime diagnostics remain unverified.
-- [ ] Replace remaining placeholder UI entries with real supported modules; persistent profiles are not implemented.
+## Implemented in source (not yet device-verified)
+- Mod-owned glass-style screen with seven categories, 15 catalog entries, category/module selection, header-X close and Escape close.
+- `/horizonpvp` command registration and command handler. If opening the screen fails, the command returns `Flow::Continue` rather than being silently consumed.
+- Right Ctrl key-down open/close toggle via API 111 `Hooks::key`. This global callback is not cancellable; do not claim the key is consumed.
+- Keystrokes HUD for W/A/S/D/Space using local input events.
+- LMB/RMB pressed-state indicators and rolling one-second CPS counts.
+- Optional rolling one-second FPS counter.
+- HUD corner, visibility and Performance Mode settings.
+- Performance Mode skips this mod's decorative glow/reflection work only. It does not change Minecraft's renderer, shader workload or guarantee 70 FPS.
+
+## Still planned / unverified
+- The remaining catalog entries (custom crosshair, hit feedback, sprint/sneak, armor, potion, hitboxes, damage indicators, coordinates, compass, ping and profiles) are not implemented gameplay/HUD modules. Their menu entries remain placeholders.
+- No module search, module-list scrolling, draggable window or persistent profiles.
+- The earlier user test showed `Unknown or incomplete command` for `/horizonpvp`. It is not yet proven whether the cause was a missing/incorrect native build selection or hook registration/dispatch.
+- Need to verify the launcher's Native build status for the selected instance, successful Compile result, and that the selected instance contains `horizon_pvp_plus`.
+- Need on-device tests for Right Ctrl, command registration, screen render/taps, Escape/back, rotation, HUD alignment, keyboard/IME and sustained performance.
+- Do not infer that a Mods row marked ACTIVE means the selected game instance is running the compiled native build.
+
+## Verification
+- Native API check run [46498347830](https://github.com/cagagllll-ai/Horizon-PvP-Plus/actions/runs/46498347830) passed Rust formatting, native bundle metadata validation, `cargo check`, and crate tests.
+- Source packaging run [46498347905](https://github.com/cagagllll-ai/Horizon-PvP-Plus/actions/runs/46498347905) passed and uploaded `horizon-pvp-plus-hnmod`.
+- The package artifact is a source bundle, not a compiled Android library.
+- CI does not prove Horizon's Android build service succeeded, the native build is selected, hooks dispatch at runtime, or the mod works on the user's phone.
 
 ## Product scope
-Visual/HUD, accessibility, performance diagnostics and legitimate QoL. No aim assist, automated attacks/clicking, reach modification, trigger bots, packet manipulation or anti-cheat bypasses.
+Visual/HUD, accessibility, performance diagnostics and legitimate client-side QoL only. No aim assist, automated attacks/clicking, reach modification, trigger bots, packet manipulation or anti-cheat bypasses.
 
 ## Engineering rules
-1. Pin all work to the target commit until compatibility is rechecked.
+1. Keep the Horizon source/API pin unless compatibility is explicitly rechecked.
 2. Never invent hook contracts, helpers, manifest fields or build commands.
 3. Never use the legacy WASM API as a production path.
-4. Do not patch or redistribute the Horizon APK.
-5. Native code requires explicit user trust; do not imply consent or install without approval.
-6. Mark unimplemented features as planned; no feature is done before build and device testing.
-7. Preserve unrelated files.
+4. Never patch or redistribute the Horizon APK.
+5. Native code requires explicit user review and trust approval.
+6. Mark unimplemented features as planned; distinguish source implementation from device verification.
+7. Preserve unrelated files and report exact tests/results honestly.
