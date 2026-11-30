@@ -476,13 +476,7 @@ impl HorizonPvpPlus {
             if click_glow != 0 {
                 host.fill(event.batch, [cx, cy, 116.0, 1.0], click_glow);
             }
-            host.text(
-                event.batch,
-                &label,
-                [cx + 7.0, cy + 9.0],
-                0xFFEAF0FF,
-                true,
-            );
+            host.text(event.batch, &label, [cx + 7.0, cy + 9.0], 0xFFEAF0FF, true);
         }
     }
 }
