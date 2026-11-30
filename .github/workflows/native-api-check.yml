@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "native/horizon_pvp_plus/**"
+      - "scripts/validate_native_bundle.py"
       - ".github/workflows/native-api-check.yml"
   pull_request:
     paths:
@@ -50,6 +51,8 @@ jobs:
           fi
       - name: Check Rust formatting
         run: cargo fmt --manifest-path native/horizon_pvp_plus/api/Cargo.toml -- --check
+      - name: Validate native bundle metadata and source layout
+        run: python3 scripts/validate_native_bundle.py
       - name: Check native trait-mod API against pinned Horizon source
         run: cargo check --manifest-path native/horizon_pvp_plus/api/Cargo.toml
       - name: Run native crate tests
