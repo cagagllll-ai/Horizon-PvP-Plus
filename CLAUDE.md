@@ -1,6 +1,6 @@
 # Claude instructions — Horizon PvP+
 
-Read `PROJECT_STATE.md`, `CLIENT_DESIGN.md`, `docs/MODULE_CATALOG.md`, `docs/COMPATIBILITY_AUDIT.md`, `docs/GUI_FEASIBILITY.md`, and `native/horizon_pvp_plus/README.md` before coding.
+Read `PROJECT_STATE.md`, `CLIENT_DESIGN.md`, `docs/MODULE_CATALOG.md`, `docs/COMPATIBILITY_AUDIT.md`, `docs/GUI_FEASIBILITY.md`, `docs/DEVICE_TEST_PLAN.md`, and `native/horizon_pvp_plus/README.md` before coding.
 
 ## Product
 Build Horizon PvP+ as one unified, modular client-side enhancement suite for Horizon Android. The Glasswurst screenshot is a design reference only. Use original branding and assets; do not copy its name/logo or cheat functionality.
