@@ -96,6 +96,7 @@ def main() -> None:
         "mod_screen_open",
         "screen_render_post",
         "screen_mouse_button_pressed_pre",
+        "screen_key_pressed_pre",
     )
     for marker in required:
         if marker not in source:
