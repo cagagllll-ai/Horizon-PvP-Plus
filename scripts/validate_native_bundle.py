@@ -6,6 +6,7 @@ authority for native compilation, trust and installation.
 """
 from __future__ import annotations
 
+import json
 import pathlib
 import sys
 import tomllib
@@ -15,6 +16,8 @@ BUNDLE = ROOT / "native" / "horizon_pvp_plus"
 EXPECTED_ID = "horizon_pvp_plus"
 EXPECTED_HORIZON = "f1a105d2745a866fe287a8159738c0a20421f772"
 EXPECTED_API_PATH = "api"
+EXPECTED_MIXINS = "1e758beab4f00b7ab82183f5b4a7ec4f42599a98"
+EXPECTED_GAME = "26.3"
 
 
 def fail(message: str) -> None:
@@ -32,6 +35,24 @@ def read_toml(path: pathlib.Path) -> dict:
 
 
 def main() -> None:
+    native_manifest_path = BUNDLE / "horizon-native.json"
+    if not native_manifest_path.is_file():
+        fail("missing required file: native/horizon_pvp_plus/horizon-native.json")
+    try:
+        native_manifest = json.loads(native_manifest_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        fail(f"invalid horizon-native.json: {exc}")
+    if native_manifest.get("schema") != 1 or native_manifest.get("id") != EXPECTED_ID:
+        fail("horizon-native.json has an invalid schema or id")
+    if native_manifest.get("version") != "0.1.0":
+        fail("horizon-native.json version does not match the mixin manifest")
+    if native_manifest.get("game") != EXPECTED_GAME:
+        fail("horizon-native.json game does not match the target Minecraft version")
+    if native_manifest.get("horizon") != EXPECTED_HORIZON:
+        fail("horizon-native.json horizon pin does not match the project target")
+    if native_manifest.get("mixins") != EXPECTED_MIXINS:
+        fail("horizon-native.json mixins pin does not match the Android build script")
+
     mixin_path = BUNDLE / "horizon-mixin.toml"
     api_manifest_path = BUNDLE / EXPECTED_API_PATH / "Cargo.toml"
     source_path = BUNDLE / EXPECTED_API_PATH / "src" / "lib.rs"
@@ -83,6 +104,8 @@ def main() -> None:
     print("Native bundle source validation passed.")
     print("Pinned Horizon revision:", EXPECTED_HORIZON)
     print("Mod ID:", EXPECTED_ID)
+    print("Minecraft:", EXPECTED_GAME)
+    print("horizon-mixins:", EXPECTED_MIXINS)
     print("NOTE: this is static validation, not an .hnmod build or Android test.")
 
 
