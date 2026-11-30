@@ -20,22 +20,24 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 
 ## Prototype status
 - [x] Native trait-mod bundle structure created from the pinned source's `--template native` template contract.
-- [x] Command hook opens the mod-owned screen.
+- [ ] Command hook opens the mod-owned screen on device; user reported `/horizonpvp` returns `Unknown or incomplete command`.
 - [x] Render hook draws the initial dark glass panel and category/module list.
 - [x] Mouse hook handles category and module selection.
 - [x] Register `/horizonpvp` and add a close control.
 - [x] Add a 15-entry planned module catalog across all seven categories.
-- [x] Register `/horizonpvp` for chat completion and add an in-panel close control.
+- [x] Source contains command registration/handling hooks and an in-panel close control; runtime command registration is not verified and failed in the user's test.
 - [x] Expand the planned module catalog across all seven categories (15 entries; all explicitly inactive).
 - [ ] Confirm `NativeScreenView.rect` coordinate semantics on-device.
 - [x] Base native screen prototype passed `cargo check` at commit `d782ad38ba623fb194b4922542fa705cdcbe2e6c`.
-- [x] Latest CI run passed formatting, metadata validation, `cargo check` and crate tests for the responsive shell and Escape hook.
-- [ ] Test on device: opening, drawing, taps, scroll, keyboard/IME and Escape/back.
+- [x] Latest native API CI run passed formatting, metadata validation, `cargo check` and crate tests at audit HEAD `575d4fe6b049f2af429680d779319d00a2edf77c`.
+- [ ] Test on device: opening, drawing, taps, scroll, keyboard/IME and Escape/back. The first user test failed at command recognition; no menu render/touch test has passed.
 - [x] Add `horizon-native.json` with the exact Horizon, Minecraft and Android build-service horizon-mixins pins.
 - [x] Add a source `.hnmod` packager and a GitHub Actions workflow that uploads the archive as a downloadable artifact.
 - [x] Package workflow succeeded and uploaded `horizon-pvp-plus-hnmod`; artifact is a source archive, not a compiled Android game library.
 - [x] Confirm the pinned official Android source documents Import/Open `.hnmod` → Compile → HTTPS build service → SHA-256-verified library → next-start swap, without replacing the APK.
 - [ ] Verify the installed app UI presents the Compile action after import.
+- [ ] Implement global Right Ctrl toggle using the pinned API 111 `Hooks::key` callback; current source does not implement it.
+- [ ] Fix silent command screen-open failure handling and add runtime diagnostics.
 - [ ] Replace placeholder UI with real supported modules and settings persistence.
 
 ## Product scope
