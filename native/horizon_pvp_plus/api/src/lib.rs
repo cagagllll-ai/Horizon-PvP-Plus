@@ -222,11 +222,19 @@ impl Hooks for HorizonPvpPlus {
                 host.set_setting(MOD_ID, "hud_corner", next);
             }
             1 => {
-                let next = if Self::setting_enabled(host, "show_mouse_buttons") { "false" } else { "true" };
+                let next = if Self::setting_enabled(host, "show_mouse_buttons") {
+                    "false"
+                } else {
+                    "true"
+                };
                 host.set_setting(MOD_ID, "show_mouse_buttons", next);
             }
             2 => {
-                let next = if Self::setting_enabled(host, "show_cps") { "false" } else { "true" };
+                let next = if Self::setting_enabled(host, "show_cps") {
+                    "false"
+                } else {
+                    "true"
+                };
                 host.set_setting(MOD_ID, "show_cps", next);
             }
             3 => {
