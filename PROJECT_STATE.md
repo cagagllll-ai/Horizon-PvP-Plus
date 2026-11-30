@@ -12,10 +12,10 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Project repo: `cagagllll-ai/Horizon-PvP-Plus`, branch `main`.
 
 ## Corrected architecture
-- **Use native mods**: current code mods are native mixin bundles (`.hnmod`, or combined native/content `.hmod` on supported launchers), built into the game by Horizon's launcher.
-- The old Rust/WebAssembly `horizon-mod-sdk` and official FPS/Keystrokes examples remain in the source tree, but `docs/api/mod-files.md` labels `mod.wasm` legacy and says it no longer runs. Do not base a new client on it.
-- Native mod bundles require explicit trust and are always on in the built game.
-- See `docs/COMPATIBILITY_AUDIT.md` for source evidence and `docs/GUI_FEASIBILITY.md` for the menu proof required.
+- Current code mods are native mixin bundles built into the game by Horizon's launcher. Do not use the old `horizon-mod-sdk` WASM route; the target docs call `mod.wasm` legacy and no longer runnable.
+- The target native API 111 exposes a mod-owned standalone screen, GUI batch drawing, mouse/touch-routed input, scroll, keys and text input. See `docs/GUI_FEASIBILITY.md`.
+- Native mods are privileged code with the player's rights and always on in the built game. Explicit user trust is required.
+- The standalone screen is supported by source contracts, but no Horizon PvP+ native bundle has yet been built or tested on-device.
 
 ## Product scope
 Visual/HUD, accessibility, performance diagnostics and legitimate QoL. No aim assist, automated attacks/clicking, reach modification, trigger bots, packet manipulation or anti-cheat bypasses.
@@ -23,10 +23,10 @@ Visual/HUD, accessibility, performance diagnostics and legitimate QoL. No aim as
 ## Engineering rules
 1. Pin all work to the target commit until compatibility is rechecked.
 2. Never invent hook contracts, helpers, manifest fields or build commands.
-3. Never assume a block-container screen hook is a standalone client menu.
+3. Never confuse mod block-container screen hooks with the API 111 standalone mod screen.
 4. Do not use the legacy WASM API as a production path.
 5. Do not patch or redistribute the Horizon APK.
-6. Native code requires explicit user trust; do not imply consent.
+6. Native code requires explicit user trust; do not imply consent or install without approval.
 7. Mark unimplemented features as planned; no feature is done before build and device testing.
 8. Preserve unrelated repository files.
 
@@ -35,8 +35,8 @@ Visual/HUD, accessibility, performance diagnostics and legitimate QoL. No aim as
 - [x] Target source commit identified.
 - [x] Unified-client design documented.
 - [x] Corrected mod-system audit.
-- [ ] Prove native build/install workflow on the target launcher.
-- [ ] Prove standalone settings screen lifecycle and touch/input routing.
-- [ ] Implement client shell and module registry.
+- [x] Source evidence found for standalone screen, GUI drawing, and Android tap routing.
+- [ ] Verify native bundle build/install workflow against the installed launcher.
+- [ ] Implement native client shell and module registry.
 - [ ] Add functional HUD modules.
-- [ ] Build and test on device.
+- [ ] Build and test on device, including touch, scroll, keyboard and Escape.
