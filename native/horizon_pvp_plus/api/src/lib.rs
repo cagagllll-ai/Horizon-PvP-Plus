@@ -1,8 +1,8 @@
 use std::{
     collections::VecDeque,
     sync::{
-        atomic::{AtomicBool, AtomicUsize, Ordering},
         Mutex,
+        atomic::{AtomicBool, AtomicUsize, Ordering},
     },
     time::Instant,
 };
@@ -88,7 +88,13 @@ impl HorizonPvpPlus {
         let (x, y) = event.corners.place(Corner::BottomRight, 112.0, 91.0);
         host.fill(event.batch, [x, y, 112.0, 91.0], 0xC9101425);
         host.fill(event.batch, [x, y, 112.0, 2.0], 0xFF8A70FF);
-        host.text(event.batch, "HORIZON  /  INPUT", [x + 7.0, y + 6.0], 0xFFD8D2FF, true);
+        host.text(
+            event.batch,
+            "HORIZON  /  INPUT",
+            [x + 7.0, y + 6.0],
+            0xFFD8D2FF,
+            true,
+        );
 
         let key_w = 22.0;
         let gap = 3.0;
