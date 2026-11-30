@@ -194,9 +194,17 @@ impl Hooks for HorizonPvpPlus {
             "key.keyboard.left.shift" | "key.keyboard.right.shift" => {
                 KEY_SHIFT.store(pressed, Ordering::Relaxed)
             }
-            "key.keyboard.left.control" | "key.keyboard.right.control" => {
-                KEY_CTRL.store(pressed, Ordering::Relaxed)
+            "key.keyboard.right.control" => {
+                KEY_CTRL.store(pressed, Ordering::Relaxed);
+                if pressed {
+                    if host.mod_screen() == Some(MOD_ID) {
+                        host.mod_screen_close(MOD_ID);
+                    } else {
+                        let _ = host.mod_screen_open(MOD_ID);
+                    }
+                }
             }
+            "key.keyboard.left.control" => KEY_CTRL.store(pressed, Ordering::Relaxed),
             "key.mouse.left" if pressed => {
                 if let Ok(mut clicks) = CLICKS.lock() {
                     clicks.push_back((Instant::now(), true));
@@ -205,13 +213,6 @@ impl Hooks for HorizonPvpPlus {
             "key.mouse.right" if pressed => {
                 if let Ok(mut clicks) = CLICKS.lock() {
                     clicks.push_back((Instant::now(), false));
-                }
-            }
-            "key.keyboard.right.control" if pressed => {
-                if host.mod_screen() == Some(MOD_ID) {
-                    host.mod_screen_close(MOD_ID);
-                } else {
-                    let _ = host.mod_screen_open(MOD_ID);
                 }
             }
             _ => {}
