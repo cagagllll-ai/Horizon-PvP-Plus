@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use horizon_client::mod_api::{
     CommandEvent, CommandsEvent, Flow, Hooks, Host, ScreenMouseButtonPressedPreEvent,
@@ -9,21 +9,27 @@ const MOD_ID: &str = "horizon_pvp_plus";
 
 static CATEGORY: AtomicUsize = AtomicUsize::new(0);
 static SELECTED_MODULE: AtomicUsize = AtomicUsize::new(0);
-static CROSSHAIR_ENABLED: AtomicBool = AtomicBool::new(false);
-static KEYSTROKES_ENABLED: AtomicBool = AtomicBool::new(false);
-static COORDS_ENABLED: AtomicBool = AtomicBool::new(false);
 
 const CATEGORIES: [&str; 7] = [
     "Combat", "Movement", "Player", "Render", "World", "Misc", "Client",
 ];
 
-const MODULES: [(&str, &str, usize); 6] = [
-    ("Custom Crosshair", "Visual reticle customization", 0),
+const MODULES: [(&str, &str, usize); 15] = [
+    ("Custom Crosshair", "Reticle style and scale", 0),
     ("Hit Feedback", "Visual hit confirmation", 0),
+    ("CPS Counter", "Mouse click rate display", 0),
     ("Keystrokes", "Movement key display", 1),
+    ("Sprint / Sneak HUD", "Movement state indicators", 1),
     ("Armor HUD", "Armor status display", 2),
+    ("Potion HUD", "Active effect timers", 2),
+    ("Entity Hitboxes", "Visual hitbox overlay", 3),
+    ("Damage Indicators", "Visual damage feedback", 3),
     ("Coordinates", "Position and facing display", 4),
-    ("Performance", "Client performance diagnostics", 5),
+    ("Direction Compass", "Cardinal direction display", 4),
+    ("FPS Counter", "Frame-rate diagnostics", 5),
+    ("Ping Display", "Network latency display", 5),
+    ("Theme & UI Scale", "Client appearance settings", 6),
+    ("Module Profiles", "Save and switch layouts", 6),
 ];
 
 pub fn hooks() -> Box<dyn Hooks> {
@@ -33,33 +39,6 @@ pub fn hooks() -> Box<dyn Hooks> {
 struct HorizonPvpPlus;
 
 impl HorizonPvpPlus {
-    fn module_enabled(index: usize) -> bool {
-        match index {
-            0 => CROSSHAIR_ENABLED.load(Ordering::Relaxed),
-            2 => KEYSTROKES_ENABLED.load(Ordering::Relaxed),
-            4 => COORDS_ENABLED.load(Ordering::Relaxed),
-            _ => false,
-        }
-    }
-
-    fn toggle_module(index: usize) {
-        match index {
-            0 => {
-                let next = !CROSSHAIR_ENABLED.load(Ordering::Relaxed);
-                CROSSHAIR_ENABLED.store(next, Ordering::Relaxed);
-            }
-            2 => {
-                let next = !KEYSTROKES_ENABLED.load(Ordering::Relaxed);
-                KEYSTROKES_ENABLED.store(next, Ordering::Relaxed);
-            }
-            4 => {
-                let next = !COORDS_ENABLED.load(Ordering::Relaxed);
-                COORDS_ENABLED.store(next, Ordering::Relaxed);
-            }
-            _ => {}
-        }
-    }
-
     fn draw(&self, host: &dyn Host, event: &mut ScreenRenderPostEvent<'_>) {
         if host.mod_screen() != Some(MOD_ID) {
             return;
@@ -127,10 +106,8 @@ impl HorizonPvpPlus {
             host.text(event.batch, name, [settings_x, body_y + 18.0], 0xFFFFFFFF, true);
             host.text(event.batch, description, [settings_x, body_y + 42.0], 0xFFB6BED6, false);
             host.text(event.batch, "MODULE STATUS", [settings_x, body_y + 92.0], 0xFF9FA9CE, false);
-            let enabled = Self::module_enabled(selected);
-            let status = if enabled { "ENABLED" } else { "PLANNED — NOT ACTIVE" };
-            host.fill(event.batch, [settings_x, body_y + 112.0, 190.0, 32.0], if enabled { 0xFF315D55 } else { 0xFF3C405A });
-            host.text(event.batch, status, [settings_x + 10.0, body_y + 122.0], 0xFFFFFFFF, false);
+            host.fill(event.batch, [settings_x, body_y + 112.0, 190.0, 32.0], 0xFF3C405A);
+            host.text(event.batch, "PLANNED — NOT ACTIVE", [settings_x + 10.0, body_y + 122.0], 0xFFFFFFFF, false);
         } else {
             host.text(event.batch, "More modules coming soon", [settings_x, body_y + 24.0], 0xFFB6BED6, true);
             host.text(event.batch, "This category has no prototype entries yet.", [settings_x, body_y + 48.0], 0xFF9EA7C1, false);
