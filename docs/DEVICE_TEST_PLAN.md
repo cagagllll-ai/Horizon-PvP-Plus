@@ -30,7 +30,7 @@ The pinned Horizon source distinguishes content `.hmod` packages from native `.h
 6. Tap module rows and confirm the selected module details update.
 7. Confirm every module says planned/inactive; no fake toggles should imply an unfinished feature works.
 8. Tap the header close control and confirm the menu closes.
-9. Reopen it and press Escape / Android back; confirm it closes cleanly.
+9. Reopen it and press Escape; confirm the native key hook closes it cleanly. Test Android system back separately because its routing may differ.
 10. Confirm normal gameplay input resumes after closing.
 
 ## Android touch and layout checks
