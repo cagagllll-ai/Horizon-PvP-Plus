@@ -1,8 +1,8 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use horizon_client::mod_api::{
-    CommandEvent, CommandsEvent, Flow, FrameEvent, Hooks, Host, ScreenMouseButtonPressedPreEvent,
-    ScreenKeyPressedPreEvent, ScreenRenderPostEvent,
+    CommandEvent, CommandsEvent, Flow, FrameEvent, Hooks, Host, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent,
 };
 
 const MOD_ID: &str = "horizon_pvp_plus";
