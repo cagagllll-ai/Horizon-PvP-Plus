@@ -212,3 +212,26 @@ impl Hooks for HorizonPvpPlus {
         Flow::Cancel
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::{CATEGORIES, MODULES};
+
+    #[test]
+    fn catalog_entries_have_valid_categories_and_labels() {
+        assert_eq!(MODULES.len(), 15);
+        for (name, description, category) in MODULES {
+            assert!(!name.trim().is_empty());
+            assert!(!description.trim().is_empty());
+            assert!(category < CATEGORIES.len());
+        }
+    }
+
+    #[test]
+    fn every_category_has_at_least_one_module() {
+        for category in 0..CATEGORIES.len() {
+            assert!(MODULES.iter().any(|module| module.2 == category), "empty category: {}", CATEGORIES[category]);
+        }
+    }
+}
