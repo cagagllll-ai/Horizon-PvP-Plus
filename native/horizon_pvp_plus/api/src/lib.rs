@@ -531,7 +531,11 @@ impl Hooks for HorizonPvpPlus {
         event
             .buttons
             .push(format!("Performance Mode: {performance}"));
-        let fps = if Self::setting(host, "show_fps", "false") == "true" { "ON" } else { "OFF" };
+        let fps = if Self::setting(host, "show_fps", "false") == "true" {
+            "ON"
+        } else {
+            "OFF"
+        };
         event.buttons.push(format!("Show FPS Counter: {fps}"));
     }
 
