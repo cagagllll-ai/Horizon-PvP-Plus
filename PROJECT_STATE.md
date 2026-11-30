@@ -14,8 +14,8 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 ## Architecture
 - Current code mods use native trait mods / mixin bundles built into the game by Horizon's launcher. The old `horizon-mod-sdk` WASM route is legacy and no longer runs.
 - Native API 111 exposes a mod-owned standalone screen, GUI batch drawing, screen mouse input, scroll, keys and character input. Android touch is routed into pointer/mouse events. See `docs/GUI_FEASIBILITY.md`.
-- The native prototype lives in `native/horizon_pvp_plus/`, uses the target fork/commit as its `horizon-client` dependency, and opens from `/horizonpvp`.
-- A GitHub Actions workflow now runs `cargo check` on the native API crate. Check the latest run before claiming compilation success.
+- The native prototype lives in `native/horizon_pvp_plus/`, uses the target fork/commit as its `horizon-client` dependency, and opens from `/horizonpvp`. The pinned Horizon source documents native bundle distribution as `.hnmod`; `.hmod` is primarily the content-mod format. The user's Mods-page `.hmod HTTPS link` field is not yet confirmed to accept `.hnmod`.
+- A GitHub Actions workflow currently runs `cargo fmt`, `cargo check` and crate tests on the API crate. This is not yet the launcher's full native bundle build, `.hnmod` packaging or `horizon-mods` package validation. Check the latest run before claiming compilation success.
 - Native mods are privileged code with the player's rights and always on in the resulting game build. Explicit trust is required. Do not install/build/trust on the user's instance without approval.
 
 ## Prototype status
@@ -31,6 +31,8 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - [x] Base native screen prototype passed `cargo check` at commit `d782ad38ba623fb194b4922542fa705cdcbe2e6c`.
 - [ ] Re-run CI for subsequent command-registration, close-control and expanded-catalog changes.
 - [ ] Test on device: opening, drawing, taps, scroll, keyboard/IME and Escape.
+- [ ] Add CI for the actual native bundle build and `.hnmod` archive validation.
+- [ ] Confirm the installed Android launcher exposes the documented native GitHub install/build route.
 - [ ] Replace placeholder UI with real supported modules and settings persistence.
 
 ## Product scope
