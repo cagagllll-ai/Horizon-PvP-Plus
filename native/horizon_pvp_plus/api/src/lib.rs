@@ -1,7 +1,7 @@
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use horizon_client::mod_api::{
-    CommandEvent, CommandsEvent, Flow, Hooks, Host, ScreenMouseButtonPressedPreEvent,
+    CommandEvent, CommandsEvent, Flow, FrameEvent, Hooks, Host, ScreenMouseButtonPressedPreEvent,
     ScreenRenderPostEvent,
 };
 
@@ -9,6 +9,7 @@ const MOD_ID: &str = "horizon_pvp_plus";
 
 static CATEGORY: AtomicUsize = AtomicUsize::new(0);
 static SELECTED_MODULE: AtomicUsize = AtomicUsize::new(0);
+static CLOSE_REQUESTED: AtomicBool = AtomicBool::new(false);
 
 const CATEGORIES: [&str; 7] = [
     "Combat", "Movement", "Player", "Render", "World", "Misc", "Client",
@@ -119,6 +120,12 @@ impl HorizonPvpPlus {
 }
 
 impl Hooks for HorizonPvpPlus {
+    fn frame(&self, host: &mut dyn Host, _event: &mut FrameEvent) {
+        if CLOSE_REQUESTED.swap(false, Ordering::Relaxed) {
+            host.mod_screen_close(MOD_ID);
+        }
+    }
+
     fn commands(&self, _host: &mut dyn Host, event: &mut CommandsEvent<'_>) {
         if !event.commands.contains(&"horizonpvp") {
             event.commands.push("horizonpvp");
@@ -168,7 +175,7 @@ impl Hooks for HorizonPvpPlus {
         if mouse_x >= left + panel_w - 42.0 && mouse_x <= left + panel_w - 8.0
             && mouse_y >= top + 8.0 && mouse_y <= top + 42.0
         {
-            host.mod_screen_close(MOD_ID);
+            CLOSE_REQUESTED.store(true, Ordering::Relaxed);
             return Flow::Cancel;
         }
 
