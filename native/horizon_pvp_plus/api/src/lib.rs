@@ -1,0 +1,209 @@
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+use horizon_client::mod_api::{
+    CommandEvent, Flow, Hooks, Host, ScreenMouseButtonPressedPreEvent,
+    ScreenRenderPostEvent,
+};
+
+const MOD_ID: &str = "horizon_pvp_plus";
+
+static CATEGORY: AtomicUsize = AtomicUsize::new(0);
+static SELECTED_MODULE: AtomicUsize = AtomicUsize::new(0);
+static CROSSHAIR_ENABLED: AtomicBool = AtomicBool::new(false);
+static KEYSTROKES_ENABLED: AtomicBool = AtomicBool::new(false);
+static COORDS_ENABLED: AtomicBool = AtomicBool::new(false);
+
+const CATEGORIES: [&str; 7] = [
+    "Combat", "Movement", "Player", "Render", "World", "Misc", "Client",
+];
+
+const MODULES: [(&str, &str, usize); 6] = [
+    ("Custom Crosshair", "Visual reticle customization", 0),
+    ("Hit Feedback", "Visual hit confirmation", 0),
+    ("Keystrokes", "Movement key display", 1),
+    ("Armor HUD", "Armor status display", 2),
+    ("Coordinates", "Position and facing display", 4),
+    ("Performance", "Client performance diagnostics", 5),
+];
+
+pub fn hooks() -> Box<dyn Hooks> {
+    Box::new(HorizonPvpPlus)
+}
+
+struct HorizonPvpPlus;
+
+impl HorizonPvpPlus {
+    fn module_enabled(index: usize) -> bool {
+        match index {
+            0 => CROSSHAIR_ENABLED.load(Ordering::Relaxed),
+            2 => KEYSTROKES_ENABLED.load(Ordering::Relaxed),
+            4 => COORDS_ENABLED.load(Ordering::Relaxed),
+            _ => false,
+        }
+    }
+
+    fn toggle_module(index: usize) {
+        match index {
+            0 => {
+                let next = !CROSSHAIR_ENABLED.load(Ordering::Relaxed);
+                CROSSHAIR_ENABLED.store(next, Ordering::Relaxed);
+            }
+            2 => {
+                let next = !KEYSTROKES_ENABLED.load(Ordering::Relaxed);
+                KEYSTROKES_ENABLED.store(next, Ordering::Relaxed);
+            }
+            4 => {
+                let next = !COORDS_ENABLED.load(Ordering::Relaxed);
+                COORDS_ENABLED.store(next, Ordering::Relaxed);
+            }
+            _ => {}
+        }
+    }
+
+    fn draw(&self, host: &dyn Host, event: &mut ScreenRenderPostEvent<'_>) {
+        if host.mod_screen() != Some(MOD_ID) {
+            return;
+        }
+
+        // NativeScreenView.rect is the open screen's GUI rectangle.
+        // Layout values are GUI pixels and will be tuned after device testing.
+        let rect = event.screen.rect;
+        let width = rect[2].max(360.0);
+        let height = rect[3].max(260.0);
+        let panel_w = (width - 32.0).min(820.0);
+        let panel_h = (height - 32.0).min(500.0);
+        let left = rect[0] + (width - panel_w) * 0.5;
+        let top = rect[1] + (height - panel_h) * 0.5;
+
+        // Backdrop and main glass surface.
+        host.fill(event.batch, [rect[0], rect[1], width, height], 0x66060916);
+        host.fill(event.batch, [left, top, panel_w, panel_h], 0xE61A1C32);
+        host.fill(event.batch, [left, top, panel_w, 48.0], 0xF0262946);
+        host.fill(event.batch, [left, top + 46.0, panel_w, 2.0], 0xFF7968FF);
+
+        host.text(event.batch, "HORIZON PvP+", [left + 18.0, top + 15.0], 0xFFFFFFFF, true);
+        host.text(event.batch, "ONE CLIENT. YOUR MODULES.", [left + 180.0, top + 18.0], 0xFFB8C5F5, false);
+
+        let nav_w = 142.0;
+        let list_w = 226.0;
+        let body_y = top + 60.0;
+        let body_h = panel_h - 74.0;
+
+        host.fill(event.batch, [left + 10.0, body_y, nav_w, body_h], 0xAA101426);
+        host.fill(event.batch, [left + nav_w + 18.0, body_y, list_w, body_h], 0xAA111629);
+        host.fill(event.batch, [left + nav_w + list_w + 28.0, body_y, panel_w - nav_w - list_w - 46.0, body_h], 0xAA111629);
+
+        for (i, label) in CATEGORIES.iter().enumerate() {
+            let y = body_y + 12.0 + i as f32 * 34.0;
+            let active = CATEGORY.load(Ordering::Relaxed) == i;
+            if active {
+                host.fill(event.batch, [left + 16.0, y - 5.0, nav_w - 12.0, 28.0], 0xFF6654D9);
+            }
+            host.text(event.batch, label, [left + 28.0, y], if active { 0xFFFFFFFF } else { 0xFFB8BCD0 }, false);
+        }
+
+        host.text(event.batch, "MODULES", [left + nav_w + 30.0, body_y + 12.0], 0xFF9FA9CE, false);
+        let category = CATEGORY.load(Ordering::Relaxed);
+        let mut row = 0usize;
+        for (index, (name, description, group)) in MODULES.iter().enumerate() {
+            if *group != category {
+                continue;
+            }
+            let y = body_y + 42.0 + row as f32 * 58.0;
+            let selected = SELECTED_MODULE.load(Ordering::Relaxed) == index;
+            if selected {
+                host.fill(event.batch, [left + nav_w + 24.0, y - 7.0, list_w - 12.0, 50.0], 0xFF303454);
+            }
+            host.text(event.batch, name, [left + nav_w + 34.0, y], 0xFFFFFFFF, false);
+            host.text(event.batch, description, [left + nav_w + 34.0, y + 19.0], 0xFF9EA7C1, false);
+            row += 1;
+        }
+
+        let selected = SELECTED_MODULE.load(Ordering::Relaxed).min(MODULES.len() - 1);
+        let (name, description, _) = MODULES[selected];
+        let settings_x = left + nav_w + list_w + 42.0;
+        host.text(event.batch, name, [settings_x, body_y + 18.0], 0xFFFFFFFF, true);
+        host.text(event.batch, description, [settings_x, body_y + 42.0], 0xFFB6BED6, false);
+        host.text(event.batch, "MODULE STATUS", [settings_x, body_y + 92.0], 0xFF9FA9CE, false);
+
+        let enabled = Self::module_enabled(selected);
+        let status = if enabled { "ENABLED" } else { "DISABLED / NOT IMPLEMENTED" };
+        host.fill(event.batch, [settings_x, body_y + 112.0, 190.0, 32.0], if enabled { 0xFF315D55 } else { 0xFF3C405A });
+        host.text(event.batch, status, [settings_x + 10.0, body_y + 122.0], 0xFFFFFFFF, false);
+
+        host.text(event.batch, "Prototype screen: module actions are placeholders.", [settings_x, top + panel_h - 38.0], 0xFF9EA7C1, false);
+        host.text(event.batch, "Type /horizonpvp in chat to open. ESC closes.", [left + 18.0, top + panel_h - 18.0], 0xFF9EA7C1, false);
+    }
+}
+
+impl Hooks for HorizonPvpPlus {
+    fn command(&self, host: &mut dyn Host, event: &mut CommandEvent<'_>) -> Flow {
+        if event.command.trim() == "horizonpvp" {
+            let _ = host.mod_screen_open(MOD_ID);
+            Flow::Cancel
+        } else {
+            Flow::Continue
+        }
+    }
+
+    fn screen_render_post(&self, host: &dyn Host, event: &mut ScreenRenderPostEvent<'_>) {
+        if event.screen.id == "mod" {
+            self.draw(host, event);
+        }
+    }
+
+    fn screen_mouse_button_pressed_pre(
+        &self,
+        host: &dyn Host,
+        event: &mut ScreenMouseButtonPressedPreEvent<'_>,
+    ) -> Flow {
+        if host.mod_screen() != Some(MOD_ID) {
+            return Flow::Continue;
+        }
+        if event.button != 0 {
+            return Flow::Cancel;
+        }
+
+        let [mouse_x, mouse_y] = event.screen.mouse;
+        let rect = event.screen.rect;
+        let width = rect[2].max(360.0);
+        let height = rect[3].max(260.0);
+        let panel_w = (width - 32.0).min(820.0);
+        let panel_h = (height - 32.0).min(500.0);
+        let left = rect[0] + (width - panel_w) * 0.5;
+        let top = rect[1] + (height - panel_h) * 0.5;
+
+        let nav_w = 142.0;
+        let list_w = 226.0;
+        let body_y = top + 60.0;
+
+        if mouse_x >= left + 16.0 && mouse_x <= left + nav_w + 4.0
+            && mouse_y >= body_y && mouse_y <= body_y + 7.0 * 34.0 + 12.0
+        {
+            let row = ((mouse_y - body_y - 12.0) / 34.0).floor().max(0.0) as usize;
+            if row < CATEGORIES.len() {
+                CATEGORY.store(row, Ordering::Relaxed);
+                let first = MODULES.iter().position(|m| m.2 == row).unwrap_or(0);
+                SELECTED_MODULE.store(first, Ordering::Relaxed);
+            }
+            return Flow::Cancel;
+        }
+
+        if mouse_x >= left + nav_w + 24.0 && mouse_x <= left + nav_w + list_w + 12.0
+            && mouse_y >= body_y + 34.0 && mouse_y <= body_y + 34.0 + MODULES.len() as f32 * 58.0
+        {
+            let row = ((mouse_y - body_y - 34.0) / 58.0).floor().max(0.0) as usize;
+            if let Some(index) = MODULES.iter().enumerate()
+                .filter(|(_, module)| module.2 == CATEGORY.load(Ordering::Relaxed))
+                .map(|(index, _)| index)
+                .nth(row)
+            {
+                SELECTED_MODULE.store(index, Ordering::Relaxed);
+            }
+            return Flow::Cancel;
+        }
+
+        // The prototype intentionally consumes clicks over its own screen.
+        Flow::Cancel
+    }
+}
