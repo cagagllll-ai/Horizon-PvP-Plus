@@ -104,67 +104,67 @@ impl HorizonPvpPlus {
         // Keep the overlay unobtrusive and let Horizon stack it around other HUD panels.
         let corner = Self::hud_corner(host);
         if Self::setting_enabled(host, "show_keystrokes") {
-        let (x, y) = event.corners.place(corner, 112.0, 91.0);
-        host.fill(event.batch, [x, y, 112.0, 91.0], 0xC9101425);
-        host.fill(event.batch, [x, y, 112.0, 2.0], 0xFF8A70FF);
-        host.text(
-            event.batch,
-            "HORIZON  /  INPUT",
-            [x + 7.0, y + 6.0],
-            0xFFD8D2FF,
-            true,
-        );
-
-        let key_w = 22.0;
-        let gap = 3.0;
-        let start_x = x + 20.0;
-        let top_y = y + 21.0;
-        self.draw_key(
-            host,
-            event.batch,
-            "W",
-            start_x + key_w + gap,
-            top_y,
-            key_w,
-            KEY_W.load(Ordering::Relaxed),
-        );
-        self.draw_key(
-            host,
-            event.batch,
-            "A",
-            start_x,
-            top_y + key_w,
-            key_w,
-            KEY_A.load(Ordering::Relaxed),
-        );
-        self.draw_key(
-            host,
-            event.batch,
-            "S",
-            start_x + key_w + gap,
-            top_y + key_w,
-            key_w,
-            KEY_S.load(Ordering::Relaxed),
-        );
-        self.draw_key(
-            host,
-            event.batch,
-            "D",
-            start_x + (key_w + gap) * 2.0,
-            top_y + key_w,
-            key_w,
-            KEY_D.load(Ordering::Relaxed),
-        );
-        self.draw_key(
-            host,
-            event.batch,
-            "SPACE",
-            x + 7.0,
-            y + 70.0,
-            98.0,
-            KEY_SPACE.load(Ordering::Relaxed),
-        );
-
+            let (x, y) = event.corners.place(corner, 112.0, 91.0);
+            host.fill(event.batch, [x, y, 112.0, 91.0], 0xC9101425);
+            host.fill(event.batch, [x, y, 112.0, 2.0], 0xFF8A70FF);
+            host.text(
+                event.batch,
+                "HORIZON  /  INPUT",
+                [x + 7.0, y + 6.0],
+                0xFFD8D2FF,
+                true,
+            );
+    
+            let key_w = 22.0;
+            let gap = 3.0;
+            let start_x = x + 20.0;
+            let top_y = y + 21.0;
+            self.draw_key(
+                host,
+                event.batch,
+                "W",
+                start_x + key_w + gap,
+                top_y,
+                key_w,
+                KEY_W.load(Ordering::Relaxed),
+            );
+            self.draw_key(
+                host,
+                event.batch,
+                "A",
+                start_x,
+                top_y + key_w,
+                key_w,
+                KEY_A.load(Ordering::Relaxed),
+            );
+            self.draw_key(
+                host,
+                event.batch,
+                "S",
+                start_x + key_w + gap,
+                top_y + key_w,
+                key_w,
+                KEY_S.load(Ordering::Relaxed),
+            );
+            self.draw_key(
+                host,
+                event.batch,
+                "D",
+                start_x + (key_w + gap) * 2.0,
+                top_y + key_w,
+                key_w,
+                KEY_D.load(Ordering::Relaxed),
+            );
+            self.draw_key(
+                host,
+                event.batch,
+                "SPACE",
+                x + 7.0,
+                y + 70.0,
+                98.0,
+                KEY_SPACE.load(Ordering::Relaxed),
+            );
+    
         }
         if Self::setting_enabled(host, "show_mouse_buttons") {
             let (cx, cy) = event.corners.place(corner, 116.0, 27.0);
