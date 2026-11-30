@@ -36,9 +36,9 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - [x] Package workflow succeeded and uploaded `horizon-pvp-plus-hnmod`; artifact is a source archive, not a compiled Android game library.
 - [x] Confirm the pinned official Android source documents Import/Open `.hnmod` → Compile → HTTPS build service → SHA-256-verified library → next-start swap, without replacing the APK.
 - [ ] Verify the installed app UI presents the Compile action after import.
-- [ ] Implement global Right Ctrl toggle using the pinned API 111 `Hooks::key` callback; current source does not implement it.
-- [ ] Fix silent command screen-open failure handling and add runtime diagnostics.
-- [ ] Replace placeholder UI with real supported modules and settings persistence.
+- [x] Add global Right Ctrl key-down toggle using pinned API 111 `Hooks::key`; runtime behavior still requires device validation.
+- [x] Fix silent command screen-open failure handling: failed open returns `Flow::Continue`; hook dispatch/runtime diagnostics remain unverified.
+- [ ] Replace remaining placeholder UI entries with real supported modules; persistent profiles are not implemented.
 
 ## Product scope
 Visual/HUD, accessibility, performance diagnostics and legitimate QoL. No aim assist, automated attacks/clicking, reach modification, trigger bots, packet manipulation or anti-cheat bypasses.
