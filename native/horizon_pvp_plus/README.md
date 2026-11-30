@@ -11,7 +11,9 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 ## What is implemented in this prototype
 - A client command hook that opens a mod-owned screen when the player enters `/horizonpvp`.
 - A screen render hook that draws an original dark glass-style panel, categories, module list and a settings preview.
+- A command registration hook for `/horizonpvp` and a close control in the header.
 - A mouse hook that consumes clicks while the mod-owned screen is open and selects categories/modules.
+- A 15-entry planned module catalog spanning Combat, Movement, Player, Render, World, Misc and Client; every entry is marked inactive.
 
 ## Not implemented yet
 - The module switches are only UI placeholders. They do not activate gameplay/HUD features.
