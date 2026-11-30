@@ -230,7 +230,11 @@ impl Hooks for HorizonPvpPlus {
                 host.set_setting(MOD_ID, "show_cps", next);
             }
             3 => {
-                let next = if Self::setting_enabled(host, "show_keystrokes") { "false" } else { "true" };
+                let next = if Self::setting_enabled(host, "show_keystrokes") {
+                    "false"
+                } else {
+                    "true"
+                };
                 host.set_setting(MOD_ID, "show_keystrokes", next);
             }
             _ => {}
