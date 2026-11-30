@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: native-api-check-${{ github.ref }}
@@ -37,18 +37,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: native/horizon_pvp_plus/api
-      - name: Format Rust source
-        run: cargo fmt --manifest-path native/horizon_pvp_plus/api/Cargo.toml
-      - name: Commit formatting changes on main
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add native/horizon_pvp_plus/api/src
-          if ! git diff --cached --quiet; then
-            git commit -m "style: format native Rust source"
-            git push
-          fi
       - name: Check Rust formatting
         run: cargo fmt --manifest-path native/horizon_pvp_plus/api/Cargo.toml -- --check
       - name: Validate native bundle metadata and source layout
