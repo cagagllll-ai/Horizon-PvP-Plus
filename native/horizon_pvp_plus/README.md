@@ -8,17 +8,22 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Native standalone-screen hook API: 111
 - Mod id: `horizon_pvp_plus`
 
-## What is implemented in this prototype
-- A client command hook that opens a mod-owned screen when the player enters `/horizonpvp`.
-- A screen render hook that draws an original dark glass-style panel, categories, module list and a settings preview.
-- A command registration hook for `/horizonpvp` and a close control in the header.
-- A mouse hook that consumes clicks while the mod-owned screen is open and selects categories/modules.
-- A 15-entry planned module catalog spanning Combat, Movement, Player, Render, World, Misc and Client; every entry is marked inactive.
+## Implemented in source (device verification still required)
+- Native mod-owned screen with original dark glass-style panel, category navigation, module catalog and inactive-state detail pane.
+- Open/close command route for `/horizonpvp`; failed screen-open attempts fall through rather than being silently consumed.
+- Global Right Ctrl key-down toggle using the pinned API 111 key hook. The hook is not cancellable; it does not suppress any vanilla key mapping.
+- Escape and header-X close paths.
+- Keystrokes HUD (W/A/S/D/Space) driven by local input events.
+- LMB/RMB pressed-state indicators and rolling one-second CPS counters.
+- Optional rolling one-second FPS counter.
+- HUD corner, visibility and Performance Mode settings. Performance Mode skips this mod's decorative glow/reflection work only; it does not change Minecraft's renderer, shader workload, or guarantee higher game FPS.
+- The 15 catalog entries remain planned/inactive unless explicitly listed above.
 
-## Not implemented yet
-- The module switches are only UI placeholders. They do not activate gameplay/HUD features.
-- No persistent settings, search field, slider controls, scrolling list, draggable window, or touch-specific validation yet.
-- The screen layout assumes `NativeScreenView.rect` is [x, y, width, height]; confirm this from the exact target implementation and adjust if needed.
+## Not implemented / not verified
+- The remaining catalog entries are UI placeholders, not working modules.
+- No coordinates, ping, armor, potion, hitbox, damage-indicator or custom-crosshair feature yet.
+- No search, module-list scrolling, draggable window, profiles, or verified persistent profile system.
+- Android screen open, touch, rotation, Escape/back and Right Ctrl behavior still require testing on the exact installed Horizon build. CI is not device validation.
 
 ## Native-code warning
 Horizon native mods are privileged native code and are always enabled in the resulting game build. Do not build, trust, install, or distribute this bundle on a user's instance without their explicit approval. Review the entire source before trusting it.
