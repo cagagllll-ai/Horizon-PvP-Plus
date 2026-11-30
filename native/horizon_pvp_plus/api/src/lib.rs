@@ -140,12 +140,13 @@ impl HorizonPvpPlus {
     fn draw_hud(&self, host: &dyn Host, event: &mut HudEvent<'_>) {
         // Keep the overlay unobtrusive and let Horizon stack it around other HUD panels.
         let corner = Self::hud_corner(host);
-        let performance_mode = Self::setting_enabled(host, "performance_mode");
+        let performance_mode = Self::setting(host, "performance_mode", "false") == "true";
         let pulse = if performance_mode {
             0.0
         } else {
             let started = HUD_ANIMATION_START.get_or_init(Instant::now);
-            let phase = started.elapsed().as_secs_f32() * std::f32::consts::TAU / 3.2;
+            let phase =
+                started.elapsed().as_secs_f32() * std::f32::consts::TAU / 3.2;
             (phase.sin() + 1.0) * 0.5
         };
         if Self::setting_enabled(host, "show_keystrokes") {
@@ -254,7 +255,13 @@ impl HorizonPvpPlus {
             if click_glow != 0 {
                 host.fill(event.batch, [cx, cy, 116.0, 1.0], click_glow);
             }
-            host.text(event.batch, &label, [cx + 7.0, cy + 9.0], 0xFFEAF0FFFF, true);
+            host.text(
+                event.batch,
+                &label,
+                [cx + 7.0, cy + 9.0],
+                0xFFEAF0FFFF,
+                true,
+            );
         }
     }
 }
@@ -289,7 +296,7 @@ impl Hooks for HorizonPvpPlus {
         } else {
             "OFF"
         };
-        let performance = if Self::setting_enabled(host, "performance_mode") {
+        let performance = if Self::setting(host, "performance_mode", "false") == "true" {
             "ON (reduced HUD effects)"
         } else {
             "OFF"
@@ -343,7 +350,7 @@ impl Hooks for HorizonPvpPlus {
                 host.set_setting(MOD_ID, "show_keystrokes", next);
             }
             4 => {
-                let next = if Self::setting_enabled(host, "performance_mode") {
+                let next = if Self::setting(host, "performance_mode", "false") == "true" {
                     "false"
                 } else {
                     "true"
