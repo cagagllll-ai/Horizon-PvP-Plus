@@ -1,6 +1,6 @@
 # Horizon PvP+ module catalog
 
-This is the intended unified catalog. Entries describe planned client-side features, not completed functionality. Every module remains **planned/inactive** until it has a real native implementation, a successful build, and a device test.
+This is the intended unified catalog. Entries describe planned client-side features, not completed functionality. Modules remain **planned/inactive** until they have a real native implementation, a successful build, and a device test. Keystrokes, CPS and FPS have source implementations; they are not yet device-verified.
 
 ## Combat
 
@@ -8,13 +8,13 @@ This is the intended unified catalog. Entries describe planned client-side featu
 |---|---|---|
 | Custom Crosshair | Reticle shape, size, color and opacity | Visual only; no target automation |
 | Hit Feedback | Optional local visual/audio confirmation when a hit is reported by supported client events | No fabricated hit events or packet inspection |
-| CPS Counter | Count local left/right mouse clicks over a rolling interval | Display only; no automated clicking |
+| CPS Counter | Count local left/right mouse clicks over a rolling one-second interval | Implemented in source; device verification pending; display only |
 
 ## Movement
 
 | Module | Intended behavior | Constraints |
 |---|---|---|
-| Keystrokes | Show movement keys and pressed state | Read local input only |
+| Keystrokes | Show movement keys and pressed state | Implemented in source; device verification pending; local input only |
 | Sprint / Sneak HUD | Show sprint and sneak state | Display state only |
 
 ## Player
@@ -42,7 +42,7 @@ This is the intended unified catalog. Entries describe planned client-side featu
 
 | Module | Intended behavior | Constraints |
 |---|---|---|
-| FPS Counter | Display frame rate | Diagnostics |
+| FPS Counter | Display frame rate using a rolling one-second frame sample | Implemented in source; device verification pending; diagnostics only |
 | Ping Display | Display latency when exposed by the client | Diagnostics; never claim a value when unavailable |
 
 ## Client
