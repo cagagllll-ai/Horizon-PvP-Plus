@@ -1,0 +1,37 @@
+name: Package Horizon PvP+ native bundle
+
+on:
+  push:
+    paths:
+      - "native/horizon_pvp_plus/**"
+      - "scripts/package_native_bundle.py"
+      - ".github/workflows/package-native.yml"
+  pull_request:
+    paths:
+      - "native/horizon_pvp_plus/**"
+      - "scripts/package_native_bundle.py"
+      - ".github/workflows/package-native.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate source bundle metadata
+        run: python3 scripts/validate_native_bundle.py
+      - name: Package native source bundle
+        run: python3 scripts/package_native_bundle.py
+      - name: Upload .hnmod artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-pvp-plus-hnmod
+          path: dist/horizon_pvp_plus.hnmod
+          if-no-files-found: error
+          retention-days: 14
