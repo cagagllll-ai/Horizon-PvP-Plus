@@ -18,7 +18,8 @@ The target's current documented code-mod system is native Rust trait mods. Legac
 
 Path: `native/horizon_pvp_plus/`
 
-- Opens the mod-owned screen through the `/horizonpvp` command.
+- Contains source hooks intended to open the mod-owned screen through `/horizonpvp`; the user's first device test returned `Unknown or incomplete command`, so runtime opening is currently broken/unverified.
+- Right Ctrl is the intended toggle but is not yet implemented in the current source.
 - Draws a dark glass-style UI with categories, module list and selected-module details.
 - Handles category and module selection clicks.
 - Module toggles are placeholders; no gameplay/HUD feature is claimed complete.
