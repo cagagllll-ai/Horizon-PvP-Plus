@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use horizon_client::mod_api::{
-    CommandEvent, Flow, Hooks, Host, ScreenMouseButtonPressedPreEvent,
+    CommandEvent, CommandsEvent, Flow, Hooks, Host, ScreenMouseButtonPressedPreEvent,
     ScreenRenderPostEvent,
 };
 
@@ -83,6 +83,8 @@ impl HorizonPvpPlus {
 
         host.text(event.batch, "HORIZON PvP+", [left + 18.0, top + 15.0], 0xFFFFFFFF, true);
         host.text(event.batch, "ONE CLIENT. YOUR MODULES.", [left + 180.0, top + 18.0], 0xFFB8C5F5, false);
+        host.fill(event.batch, [left + panel_w - 38.0, top + 10.0, 28.0, 28.0], 0x664A4E70);
+        host.text(event.batch, "X", [left + panel_w - 29.0, top + 17.0], 0xFFFFFFFF, true);
 
         let nav_w = 142.0;
         let list_w = 226.0;
@@ -119,17 +121,20 @@ impl HorizonPvpPlus {
             row += 1;
         }
 
-        let selected = SELECTED_MODULE.load(Ordering::Relaxed).min(MODULES.len() - 1);
-        let (name, description, _) = MODULES[selected];
+        let selected = SELECTED_MODULE.load(Ordering::Relaxed);
         let settings_x = left + nav_w + list_w + 42.0;
-        host.text(event.batch, name, [settings_x, body_y + 18.0], 0xFFFFFFFF, true);
-        host.text(event.batch, description, [settings_x, body_y + 42.0], 0xFFB6BED6, false);
-        host.text(event.batch, "MODULE STATUS", [settings_x, body_y + 92.0], 0xFF9FA9CE, false);
-
-        let enabled = Self::module_enabled(selected);
-        let status = if enabled { "ENABLED" } else { "DISABLED / NOT IMPLEMENTED" };
-        host.fill(event.batch, [settings_x, body_y + 112.0, 190.0, 32.0], if enabled { 0xFF315D55 } else { 0xFF3C405A });
-        host.text(event.batch, status, [settings_x + 10.0, body_y + 122.0], 0xFFFFFFFF, false);
+        if let Some((name, description, group)) = MODULES.get(selected).filter(|m| m.2 == category) {
+            host.text(event.batch, name, [settings_x, body_y + 18.0], 0xFFFFFFFF, true);
+            host.text(event.batch, description, [settings_x, body_y + 42.0], 0xFFB6BED6, false);
+            host.text(event.batch, "MODULE STATUS", [settings_x, body_y + 92.0], 0xFF9FA9CE, false);
+            let enabled = Self::module_enabled(selected);
+            let status = if enabled { "ENABLED" } else { "PLANNED — NOT ACTIVE" };
+            host.fill(event.batch, [settings_x, body_y + 112.0, 190.0, 32.0], if enabled { 0xFF315D55 } else { 0xFF3C405A });
+            host.text(event.batch, status, [settings_x + 10.0, body_y + 122.0], 0xFFFFFFFF, false);
+        } else {
+            host.text(event.batch, "More modules coming soon", [settings_x, body_y + 24.0], 0xFFB6BED6, true);
+            host.text(event.batch, "This category has no prototype entries yet.", [settings_x, body_y + 48.0], 0xFF9EA7C1, false);
+        }
 
         host.text(event.batch, "Prototype screen: module actions are placeholders.", [settings_x, top + panel_h - 38.0], 0xFF9EA7C1, false);
         host.text(event.batch, "Type /horizonpvp in chat to open. ESC closes.", [left + 18.0, top + panel_h - 18.0], 0xFF9EA7C1, false);
@@ -137,6 +142,12 @@ impl HorizonPvpPlus {
 }
 
 impl Hooks for HorizonPvpPlus {
+    fn commands(&self, _host: &mut dyn Host, event: &mut CommandsEvent<'_>) {
+        if !event.commands.contains(&"horizonpvp") {
+            event.commands.push("horizonpvp");
+        }
+    }
+
     fn command(&self, host: &mut dyn Host, event: &mut CommandEvent<'_>) -> Flow {
         if event.command.trim() == "horizonpvp" {
             let _ = host.mod_screen_open(MOD_ID);
@@ -177,14 +188,24 @@ impl Hooks for HorizonPvpPlus {
         let list_w = 226.0;
         let body_y = top + 60.0;
 
+        if mouse_x >= left + panel_w - 42.0 && mouse_x <= left + panel_w - 8.0
+            && mouse_y >= top + 8.0 && mouse_y <= top + 42.0
+        {
+            host.mod_screen_close(MOD_ID);
+            return Flow::Cancel;
+        }
+
         if mouse_x >= left + 16.0 && mouse_x <= left + nav_w + 4.0
             && mouse_y >= body_y && mouse_y <= body_y + 7.0 * 34.0 + 12.0
         {
             let row = ((mouse_y - body_y - 12.0) / 34.0).floor().max(0.0) as usize;
             if row < CATEGORIES.len() {
                 CATEGORY.store(row, Ordering::Relaxed);
-                let first = MODULES.iter().position(|m| m.2 == row).unwrap_or(0);
-                SELECTED_MODULE.store(first, Ordering::Relaxed);
+                if let Some(first) = MODULES.iter().position(|m| m.2 == row) {
+                    SELECTED_MODULE.store(first, Ordering::Relaxed);
+                } else {
+                    SELECTED_MODULE.store(usize::MAX, Ordering::Relaxed);
+                }
             }
             return Flow::Cancel;
         }
