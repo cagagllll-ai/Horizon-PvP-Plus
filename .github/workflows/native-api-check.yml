@@ -1,0 +1,27 @@
+name: Horizon PvP+ native API check
+
+on:
+  push:
+    paths:
+      - "native/horizon_pvp_plus/**"
+      - ".github/workflows/native-api-check.yml"
+  pull_request:
+    paths:
+      - "native/horizon_pvp_plus/**"
+      - ".github/workflows/native-api-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cargo-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - name: Check native trait-mod API against pinned Horizon source
+        run: cargo check --manifest-path native/horizon_pvp_plus/api/Cargo.toml
