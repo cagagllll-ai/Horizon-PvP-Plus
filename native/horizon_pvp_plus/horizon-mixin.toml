@@ -1,0 +1,10 @@
+# Horizon PvP+ — native trait mod bundle
+[mod]
+id = "horizon_pvp_plus"
+version = "0.1.0"
+
+[compatibility]
+horizon_revision = "f1a105d2745a866fe287a8159738c0a20421f772"
+
+[api]
+path = "api"
