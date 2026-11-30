@@ -1,16 +1,16 @@
 use std::{
     collections::VecDeque,
     sync::{
-        Mutex,
-        OnceLock,
+        Mutex, OnceLock,
         atomic::{AtomicBool, AtomicUsize, Ordering},
     },
     time::Instant,
 };
 
 use horizon_client::mod_api::{
-    CommandEvent, CommandsEvent, Corner, Flow, FrameEvent, Hooks, Host, HudEvent, KeyEvent, NativeMod, SettingsClickEvent, SettingsEvent,
-    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent,
+    CommandEvent, CommandsEvent, Corner, Flow, FrameEvent, Hooks, Host, HudEvent, KeyEvent,
+    NativeMod, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent,
+    SettingsClickEvent, SettingsEvent,
 };
 
 const MOD_ID: &str = "horizon_pvp_plus";
@@ -91,10 +91,11 @@ impl HorizonPvpPlus {
         width: f32,
         active: bool,
         pulse: f32,
+        performance_mode: bool,
     ) {
-        // Layered translucent fills create a glass tile; the glow breathes slowly
-        // and brightens only while the key is held.
-        if active {
+        // Layered translucent fills create a glass tile; performance mode skips
+        // the extra glow layers and reflection to minimize this mod's HUD work.
+        if active && !performance_mode {
             let alpha = (34.0 + pulse * 42.0) as u32;
             let glow = (alpha << 24) | 0x007F68FF;
             let halo = (((alpha / 2) << 24) | 0x00A58BFF) as u32;
@@ -102,16 +103,30 @@ impl HorizonPvpPlus {
             host.fill(batch, [x - 1.0, y - 1.0, width + 2.0, 21.0], glow);
         }
 
-        let edge = if active { 0xBCAFA0FF } else { 0x665D668A };
-        let glass = if active { 0xA34D3C9C } else { 0x56343A58 };
+        let edge = if performance_mode {
+            if active { 0xFF8F80E8 } else { 0x665D668A }
+        } else if active {
+            0xBCAFA0FF
+        } else {
+            0x665D668A
+        };
+        let glass = if performance_mode {
+            if active { 0xA34D3C9C } else { 0x56343A58 }
+        } else if active {
+            0xA34D3C9C
+        } else {
+            0x56343A58
+        };
         host.fill(batch, [x, y, width, 19.0], edge);
         host.fill(batch, [x + 1.0, y + 1.0, width - 2.0, 17.0], glass);
-        // A fine top reflection gives the tile a frosted-glass highlight.
-        host.fill(
-            batch,
-            [x + 2.0, y + 2.0, width - 4.0, 1.0],
-            if active { 0xA9E9DFFF } else { 0x4DFFFFFF },
-        );
+        if !performance_mode {
+            // A fine top reflection gives the tile a frosted-glass highlight.
+            host.fill(
+                batch,
+                [x + 2.0, y + 2.0, width - 4.0, 1.0],
+                if active { 0xA9E9DFFF } else { 0x4DFFFFFF },
+            );
+        }
         let text_width = label.len() as f32 * 5.0;
         host.text(
             batch,
@@ -125,16 +140,25 @@ impl HorizonPvpPlus {
     fn draw_hud(&self, host: &dyn Host, event: &mut HudEvent<'_>) {
         // Keep the overlay unobtrusive and let Horizon stack it around other HUD panels.
         let corner = Self::hud_corner(host);
-        let started = HUD_ANIMATION_START.get_or_init(Instant::now);
-        let phase = started.elapsed().as_secs_f32() * std::f32::consts::TAU / 3.2;
-        let pulse = (phase.sin() + 1.0) * 0.5;
+        let performance_mode = Self::setting_enabled(host, "performance_mode");
+        let pulse = if performance_mode {
+            0.0
+        } else {
+            let started = HUD_ANIMATION_START.get_or_init(Instant::now);
+            let phase = started.elapsed().as_secs_f32() * std::f32::consts::TAU / 3.2;
+            (phase.sin() + 1.0) * 0.5
+        };
         if Self::setting_enabled(host, "show_keystrokes") {
             let (x, y) = event.corners.place(corner, 112.0, 91.0);
             // Translucent glass panel with a quiet violet edge and soft top reflection.
-            host.fill(event.batch, [x - 1.0, y - 1.0, 114.0, 93.0], 0x665F57A8);
-            host.fill(event.batch, [x, y, 112.0, 91.0], 0x68101828);
-            host.fill(event.batch, [x + 1.0, y + 1.0, 110.0, 1.0], 0x38FFFFFF);
-            host.fill(event.batch, [x, y, 112.0, 1.0], 0x887F70D8);
+            if performance_mode {
+                host.fill(event.batch, [x, y, 112.0, 91.0], 0x68101828);
+            } else {
+                host.fill(event.batch, [x - 1.0, y - 1.0, 114.0, 93.0], 0x665F57A8);
+                host.fill(event.batch, [x, y, 112.0, 91.0], 0x68101828);
+                host.fill(event.batch, [x + 1.0, y + 1.0, 110.0, 1.0], 0x38FFFFFF);
+                host.fill(event.batch, [x, y, 112.0, 1.0], 0x887F70D8);
+            }
             host.text(
                 event.batch,
                 "HORIZON  /  INPUT",
@@ -156,6 +180,7 @@ impl HorizonPvpPlus {
                 key_w,
                 KEY_W.load(Ordering::Relaxed),
                 pulse,
+                performance_mode,
             );
             self.draw_key(
                 host,
@@ -166,6 +191,7 @@ impl HorizonPvpPlus {
                 key_w,
                 KEY_A.load(Ordering::Relaxed),
                 pulse,
+                performance_mode,
             );
             self.draw_key(
                 host,
@@ -176,6 +202,7 @@ impl HorizonPvpPlus {
                 key_w,
                 KEY_S.load(Ordering::Relaxed),
                 pulse,
+                performance_mode,
             );
             self.draw_key(
                 host,
@@ -186,6 +213,7 @@ impl HorizonPvpPlus {
                 key_w,
                 KEY_D.load(Ordering::Relaxed),
                 pulse,
+                performance_mode,
             );
             self.draw_key(
                 host,
@@ -196,14 +224,19 @@ impl HorizonPvpPlus {
                 98.0,
                 KEY_SPACE.load(Ordering::Relaxed),
                 pulse,
+                performance_mode,
             );
         }
         if Self::setting_enabled(host, "show_mouse_buttons") {
             let (cx, cy) = event.corners.place(corner, 116.0, 27.0);
-            host.fill(event.batch, [cx - 1.0, cy - 1.0, 118.0, 29.0], 0x665F57A8);
-            host.fill(event.batch, [cx, cy, 116.0, 27.0], 0x68101828);
-            host.fill(event.batch, [cx + 1.0, cy + 1.0, 114.0, 1.0], 0x38FFFFFF);
-            host.fill(event.batch, [cx, cy, 2.0, 27.0], 0x887F70D8);
+            if performance_mode {
+                host.fill(event.batch, [cx, cy, 116.0, 27.0], 0x68101828);
+            } else {
+                host.fill(event.batch, [cx - 1.0, cy - 1.0, 118.0, 29.0], 0x665F57A8);
+                host.fill(event.batch, [cx, cy, 116.0, 27.0], 0x68101828);
+                host.fill(event.batch, [cx + 1.0, cy + 1.0, 114.0, 1.0], 0x38FFFFFF);
+                host.fill(event.batch, [cx, cy, 2.0, 27.0], 0x887F70D8);
+            }
             let lmb = LMB_CPS.load(Ordering::Relaxed);
             let rmb = RMB_CPS.load(Ordering::Relaxed);
             let label = if Self::setting_enabled(host, "show_cps") {
@@ -211,7 +244,9 @@ impl HorizonPvpPlus {
             } else {
                 "LMB  |  RMB".to_owned()
             };
-            let click_glow = if LMB_DOWN.load(Ordering::Relaxed) || RMB_DOWN.load(Ordering::Relaxed) {
+            let click_glow = if !performance_mode
+                && (LMB_DOWN.load(Ordering::Relaxed) || RMB_DOWN.load(Ordering::Relaxed))
+            {
                 0x887F70D8
             } else {
                 0x00FFFFFF
@@ -254,12 +289,18 @@ impl Hooks for HorizonPvpPlus {
         } else {
             "OFF"
         };
+        let performance = if Self::setting_enabled(host, "performance_mode") {
+            "ON (reduced HUD effects)"
+        } else {
+            "OFF"
+        };
         event.buttons.push(format!("Corner: {corner}"));
         event
             .buttons
             .push(format!("Show LMB / RMB buttons: {mouse}"));
         event.buttons.push(format!("Show CPS counter: {cps}"));
         event.buttons.push(format!("Show Keystrokes HUD: {keys}"));
+        event.buttons.push(format!("Performance Mode: {performance}"));
     }
 
     fn settings_click(&self, host: &mut dyn Host, event: &mut SettingsClickEvent<'_>) {
@@ -300,6 +341,14 @@ impl Hooks for HorizonPvpPlus {
                     "true"
                 };
                 host.set_setting(MOD_ID, "show_keystrokes", next);
+            }
+            4 => {
+                let next = if Self::setting_enabled(host, "performance_mode") {
+                    "false"
+                } else {
+                    "true"
+                };
+                host.set_setting(MOD_ID, "performance_mode", next);
             }
             _ => {}
         }
