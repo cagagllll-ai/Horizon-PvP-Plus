@@ -1,0 +1,26 @@
+name: Build Horizon PvP+
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "client/**"
+      - ".github/workflows/build.yml"
+
+jobs:
+  build-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build SDK component crate
+        working-directory: client
+        run: cargo build --release --target wasm32-unknown-unknown
+      - name: Upload raw WebAssembly build for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-pvp-plus-wasm
+          path: client/target/wasm32-unknown-unknown/release/horizon_pvp_plus.wasm
