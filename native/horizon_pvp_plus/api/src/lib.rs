@@ -24,8 +24,6 @@ static KEY_A: AtomicBool = AtomicBool::new(false);
 static KEY_S: AtomicBool = AtomicBool::new(false);
 static KEY_D: AtomicBool = AtomicBool::new(false);
 static KEY_SPACE: AtomicBool = AtomicBool::new(false);
-static KEY_SHIFT: AtomicBool = AtomicBool::new(false);
-static KEY_CTRL: AtomicBool = AtomicBool::new(false);
 
 // Click timestamps are pruned every frame to calculate a rolling one-second CPS.
 static CLICKS: Mutex<VecDeque<(Instant, bool)>> = Mutex::new(VecDeque::new());
@@ -142,12 +140,6 @@ impl HorizonPvpPlus {
             KEY_SPACE.load(Ordering::Relaxed),
         );
 
-        // Shift/Ctrl are shown as compact state chips beneath the WASD cluster.
-        let shift = if KEY_SHIFT.load(Ordering::Relaxed) { "SHIFT +" } else { "SHIFT" };
-        let ctrl = if KEY_CTRL.load(Ordering::Relaxed) { "CTRL +" } else { "CTRL" };
-        host.text(event.batch, shift, [x + 8.0, y + 55.0], 0xFFBFC7E8, true);
-        host.text(event.batch, ctrl, [x + 64.0, y + 55.0], 0xFFBFC7E8, true);
-
         let (cx, cy) = event.corners.place(Corner::BottomLeft, 116.0, 27.0);
         host.fill(event.batch, [cx, cy, 116.0, 27.0], 0xC9101425);
         host.fill(event.batch, [cx, cy, 2.0, 27.0], 0xFF36D9C5);
@@ -191,11 +183,7 @@ impl Hooks for HorizonPvpPlus {
             "key.keyboard.s" => KEY_S.store(pressed, Ordering::Relaxed),
             "key.keyboard.d" => KEY_D.store(pressed, Ordering::Relaxed),
             "key.keyboard.space" => KEY_SPACE.store(pressed, Ordering::Relaxed),
-            "key.keyboard.left.shift" | "key.keyboard.right.shift" => {
-                KEY_SHIFT.store(pressed, Ordering::Relaxed)
-            }
             "key.keyboard.right.control" => {
-                KEY_CTRL.store(pressed, Ordering::Relaxed);
                 if pressed {
                     if host.mod_screen() == Some(MOD_ID) {
                         host.mod_screen_close(MOD_ID);
@@ -204,7 +192,6 @@ impl Hooks for HorizonPvpPlus {
                     }
                 }
             }
-            "key.keyboard.left.control" => KEY_CTRL.store(pressed, Ordering::Relaxed),
             "key.mouse.left" if pressed => {
                 if let Ok(mut clicks) = CLICKS.lock() {
                     clicks.push_back((Instant::now(), true));
