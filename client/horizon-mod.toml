@@ -1,8 +1,0 @@
-id = "horizon_pvp_plus"
-name = "Horizon PvP+"
-version = "0.1.0"
-description = "A unified client-side HUD and quality-of-life module suite."
-authors = ["Horizon PvP+ contributors"]
-api = "0.1"
-side = "client"
-capabilities = ["ui", "storage"]
