@@ -34,5 +34,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: native/horizon_pvp_plus/api
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path native/horizon_pvp_plus/api/Cargo.toml -- --check
       - name: Check native trait-mod API against pinned Horizon source
         run: cargo check --manifest-path native/horizon_pvp_plus/api/Cargo.toml
+      - name: Run native crate tests
+        run: cargo test --manifest-path native/horizon_pvp_plus/api/Cargo.toml
