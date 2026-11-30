@@ -45,8 +45,9 @@ def main() -> None:
         fail(f"invalid horizon-native.json: {exc}")
     if native_manifest.get("schema") != 1 or native_manifest.get("id") != EXPECTED_ID:
         fail("horizon-native.json has an invalid schema or id")
-    if native_manifest.get("version") != "0.1.0":
-        fail("horizon-native.json version does not match the mixin manifest")
+    native_version = native_manifest.get("version")
+    if not isinstance(native_version, str) or not native_version:
+        fail("horizon-native.json version must be a non-empty string")
     if native_manifest.get("game") != EXPECTED_GAME:
         fail("horizon-native.json game does not match the target Minecraft version")
     if native_manifest.get("horizon") != EXPECTED_HORIZON:
@@ -69,6 +70,11 @@ def main() -> None:
 
     if mod.get("id") != EXPECTED_ID:
         fail(f"mod.id must be {EXPECTED_ID!r}")
+    if mod.get("version") != native_version:
+        fail("horizon-native.json version does not match the mixin manifest")
+    if package_version := api_manifest.get("package", {}).get("version"):
+        if package_version != native_version:
+            fail("Cargo crate version does not match the native bundle version")
     if not mod.get("version"):
         fail("mod.version must be non-empty")
     if compatibility.get("horizon_revision") != EXPECTED_HORIZON:
