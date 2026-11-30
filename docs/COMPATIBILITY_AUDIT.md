@@ -1,66 +1,51 @@
 # Compatibility audit — Horizon Android
 
-**Target commit:** `f1a105d2745a866fe287a8159738c0a20421f772`  
-**Source:** https://github.com/GoyDevv/Horizon-Android/tree/f1a105d2745a866fe287a8159738c0a20421f772
+**Target:** `GoyDevv/Horizon-Android` commit `f1a105d2745a866fe287a8159738c0a20421f772`  
+**User-reported app build:** Horizon Android `1.0.1-dev.119`
 
-## Findings
+## Important correction
 
-### 1. There are multiple distinct mod systems
+The earlier draft of this audit incorrectly treated the Rust/WebAssembly `horizon-mod-sdk` examples as the supported implementation route. The target commit's current documentation explicitly says legacy `mod.wasm` mods do not run any more. The SDK source remains in the tree, and old FPS/Keystrokes examples remain workspace members, but they must not be used as the basis for a new working client without evidence that the installed runtime still loads them.
 
-Do not treat these formats as interchangeable:
+The current supported code-mod path documented by this commit is **native mods**: a `.hnmod` bundle (or a combined native/content `.hmod` on supported launchers), built into the game by Horizon's launcher. These are native code, require the user's explicit trust, and are always on once built into that game.
 
-- **Native mixin bundles:** Rust helpers plus `horizon-mixin.toml`, applied to Horizon's Rust source during the launcher's native build. These run with native-code privileges and require the trust/build flow. See `docs/native-mods.md` and `crates/cargo-horizon-mod/template/native/`.
-- **Client/server code mods using `horizon-mod-sdk`:** Rust `cdylib` crates compiled to `wasm32-unknown-unknown`; `cargo horizon-mod build` turns them into a WebAssembly component loaded by the game. See `crates/horizon-mod-sdk/src/lib.rs`.
-- **Content mods:** Data/assets packages with no code. The template manifest explicitly labels this API 0.2 content-only. See `crates/cargo-horizon-mod/template/content/horizon-mod.toml`.
+## Verified source evidence
 
-For a player-facing HUD, the existing official FPS and Keystrokes implementations are the most relevant starting point: they use `horizon-mod-sdk`, not native mixin bundles.
+- `docs/api/mod-files.md`: `mod.wasm` is described as a legacy WebAssembly mod and is refused in a file with native code; the supported code format is `horizon-native.json` plus `mixins/<id>/`.
+- `docs/native-mods.md`: native mods are Rust mixin bundles, built for a specific Horizon commit; documents native hook points, render hooks, UI hooks, build/trust workflow, and the stable hook API.
+- `crates/cargo-horizon-mod/src/main.rs`: `cargo horizon-mod new --template native --horizon <commit>` creates the native trait-mod template; its output directs the user to `horizon-launcher native-build <folder> --instance <instance> --trust-native-code`.
+- `crates/cargo-horizon-mod/template/native/horizon-mixin.toml` and `api/src/lib.rs`: minimal native trait-mod bundle structure.
+- `native-hooks.json`: named hooks include `frame`, `hud`, `screen`, `screen_draw`, `screen_click`, `gui_render_post`, mouse/key events and `health_hud`.
+- `crates/horizon-client/src/mod_api/generated.rs`: `Hooks` trait contracts and event structures.
+- `crates/horizon-client/src/game/native_hooks.rs`: HUD and GUI hook dispatch locations.
+- `crates/horizon-client-render/src/gfx/native_render.rs`: renderer-level hooks.
 
-### 2. Existing official HUD implementations are directly relevant
+## What this means for the unified client
 
-At the target commit:
+### Feasible with documented native hooks
+- Draw HUD panels and custom shapes through the `hud` hook and Host drawing helpers.
+- Read keyboard and mouse button events through the `key` hook.
+- Use `frame`/tick hooks for client-side updates.
+- Use `health_hud` to replace health/armor/food/air rows, subject to its exact contract.
+- Use screen hooks for supported existing screen contexts and render hooks for supported rendering work.
+- Store module settings in the documented native config directory, using a project-owned config file.
 
-- `mods/official/fps-overlay/src/lib.rs` implements an FPS overlay using `horizon_mod_sdk::render`, `storage`, and `ui`. It requests a frame/tick callback and draws only when the displayed text changes.
-- `mods/official/keystrokes/src/lib.rs` implements movement-key state, mouse buttons, CPS, and jump display. It uses `input::mapping`, `input::clicks_per_second`, render shapes, settings widgets, and persistent storage.
-- Their manifests are `mods/official/fps-overlay/horizon-mod.toml` and `mods/official/keystrokes/horizon-mod.toml`. The latter declares `render`, `input`, `ui`, and `storage` capabilities; render/input/ui are marked experimental in that manifest.
+### Still requires a proof of concept
+The Glasswurst-style **free-standing, interactive, three-column client menu** is not proven by the basic SDK examples. The legacy WASM UI API only exposes stacked text/button/list widgets and the legacy runtime is documented as no longer running those mods. Native hook contracts include GUI rendering and screen events, but the exact way to create a new standalone screen, receive pointer coordinates/touch input, and own focus must be demonstrated from source before committing to that architecture.
 
-These are reference implementations, not proof that every feature is supported identically on every Horizon build. Build and device validation remain required.
+Do not mistake the block-container `screen` / `screen_draw` hooks for a general-purpose client settings screen: their documented contract is for a mod block's container screen.
 
-### 3. Native mixin template exists inside Horizon source
+## Recommended engineering decision
 
-The template is at `crates/cargo-horizon-mod/template/native/`:
+1. Use a **native mod bundle** as the implementation target, pinned to the user's reported Horizon commit.
+2. First build a minimal, harmless native proof of concept using the supported template and launcher workflow. Do not yet add a large module framework.
+3. Separately prove the menu lifecycle: open/close, draw, touch/mouse coordinates, click routing, keyboard focus and Android back/Escape behavior.
+4. If the hooks cannot provide a standalone screen, decide whether a small, explicitly version-pinned native integration is feasible. Do not promise an SDK-only glass menu.
+5. Once the shell path is proven, add a data-driven module registry and independent module settings. Start with visual/HUD modules.
 
-- `horizon-mixin.toml` defines the mod identity and API path.
-- `lib.rs` demonstrates the trait-mod `Hooks` interface.
-- `api.toml` declares a dependency on Horizon's source crate.
-
-This is distinct from the `horizon-mod-sdk` Wasm path. Do not start from this template for a HUD unless the required HUD interface is unavailable through the SDK and a source hook is demonstrably necessary.
-
-### 4. Initial implementation recommendation
-
-Build a **client-side SDK mod** first, not a native mixin bundle. This is the lowest-risk route for a configurable visual HUD and matches Horizon's own FPS/Keystrokes code.
-
-Proposed sequence:
-1. Create a minimal mod crate and manifest using the same structure as the official FPS overlay.
-2. Verify it builds as a WebAssembly component with the target Horizon toolchain.
-3. Add a small configurable crosshair or combine/refine existing HUD components only after checking the SDK's render and input APIs.
-4. Add layout, scale, color and visibility settings with persistent storage.
-5. Test installation and runtime behavior on the user's actual Android build.
-
-Do not reimplement FPS or Keystrokes blindly: Horizon already ships official examples/features that may already be installable in the user's version. Determine whether the user wants a unified replacement/combined HUD or an add-on that coexists with them.
-
-### 5. Compatibility caveat
-
-The user's reported installed build ID matches the target source commit. The audit is pinned to that exact commit rather than the moving `android` branch. Confirm the launcher build and toolchain can still fetch/build that commit before promising a working artifact.
-
-## Verified source files
-
-- `crates/horizon-mod-sdk/src/lib.rs`
-- `mods/official/fps-overlay/src/lib.rs`
-- `mods/official/fps-overlay/horizon-mod.toml`
-- `mods/official/keystrokes/src/lib.rs`
-- `mods/official/keystrokes/horizon-mod.toml`
-- `crates/cargo-horizon-mod/template/native/horizon-mixin.toml`
-- `crates/cargo-horizon-mod/template/native/lib.rs`
-- `crates/cargo-horizon-mod/template/native/api.toml`
-- `crates/cargo-horizon-mod/template/content/horizon-mod.toml`
-- `docs/native-mods.md`
+## Compatibility and safety
+- The target commit is the user's reported build ID; re-check the actual app's commit and launcher before building.
+- Native code runs with the player's rights and requires a trust/build confirmation. Never trigger or imply that the user has trusted native code without their explicit consent.
+- No APK patching or redistribution.
+- No aim assist, auto-clicking, automated attacks, reach changes, trigger bots, packet manipulation or anti-cheat bypasses.
+- No feature is complete until it builds and is tested on the user's device.
