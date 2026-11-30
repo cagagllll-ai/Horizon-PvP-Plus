@@ -23,12 +23,15 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - [x] Command hook opens the mod-owned screen.
 - [x] Render hook draws the initial dark glass panel and category/module list.
 - [x] Mouse hook handles category and module selection.
+- [x] Register `/horizonpvp` and add a close control.
+- [x] Add a 15-entry planned module catalog across all seven categories.
 - [x] Register `/horizonpvp` for chat completion and add an in-panel close control.
 - [x] Expand the planned module catalog across all seven categories (15 entries; all explicitly inactive).
 - [ ] Confirm `NativeScreenView.rect` coordinate semantics against exact target implementation.
-- [ ] Confirm CI compilation.
+- [x] Base native screen prototype passed `cargo check` at commit `d782ad38ba623fb194b4922542fa705cdcbe2e6c`.
+- [ ] Re-run CI for subsequent command-registration, close-control and expanded-catalog changes.
 - [ ] Test on device: opening, drawing, taps, scroll, keyboard/IME and Escape.
-- [ ] Replace placeholder toggles with real supported modules and settings persistence.
+- [ ] Replace placeholder UI with real supported modules and settings persistence.
 
 ## Product scope
 Visual/HUD, accessibility, performance diagnostics and legitimate QoL. No aim assist, automated attacks/clicking, reach modification, trigger bots, packet manipulation or anti-cheat bypasses.
