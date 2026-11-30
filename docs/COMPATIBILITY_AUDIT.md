@@ -3,49 +3,56 @@
 **Target:** `GoyDevv/Horizon-Android` commit `f1a105d2745a866fe287a8159738c0a20421f772`  
 **User-reported app build:** Horizon Android `1.0.1-dev.119`
 
-## Important correction
+## Correct implementation route
 
-The earlier draft of this audit incorrectly treated the Rust/WebAssembly `horizon-mod-sdk` examples as the supported implementation route. The target commit's current documentation explicitly says legacy `mod.wasm` mods do not run any more. The SDK source remains in the tree, and old FPS/Keystrokes examples remain workspace members, but they must not be used as the basis for a new working client without evidence that the installed runtime still loads them.
+The target commit documents native Rust trait mods as the supported code-mod route. Legacy `mod.wasm` mods no longer run. A native bundle is a folder with `horizon-mixin.toml` and an `[api]` Rust crate exporting `hooks() -> Box<dyn Hooks>`; the launcher builds it into the game. Native mods run with the player's rights and require explicit trust.
 
-The current supported code-mod path documented by this commit is **native mods**: a `.hnmod` bundle (or a combined native/content `.hmod` on supported launchers), built into the game by Horizon's launcher. These are native code, require the user's explicit trust, and are always on once built into that game.
+## Verified standalone screen support (native hook API 111)
 
-## Verified source evidence
+The target source documents all of the following:
 
-- `docs/api/mod-files.md`: `mod.wasm` is described as a legacy WebAssembly mod and is refused in a file with native code; the supported code format is `horizon-native.json` plus `mixins/<id>/`.
-- `docs/native-mods.md`: native mods are Rust mixin bundles, built for a specific Horizon commit; documents native hook points, render hooks, UI hooks, build/trust workflow, and the stable hook API.
-- `crates/cargo-horizon-mod/src/main.rs`: `cargo horizon-mod new --template native --horizon <commit>` creates the native trait-mod template; its output directs the user to `horizon-launcher native-build <folder> --instance <instance> --trust-native-code`.
-- `crates/cargo-horizon-mod/template/native/horizon-mixin.toml` and `api/src/lib.rs`: minimal native trait-mod bundle structure.
-- `native-hooks.json`: named hooks include `frame`, `hud`, `screen`, `screen_draw`, `screen_click`, `gui_render_post`, mouse/key events and `health_hud`.
-- `crates/horizon-client/src/mod_api/generated.rs`: `Hooks` trait contracts and event structures.
-- `crates/horizon-client/src/game/native_hooks.rs`: HUD and GUI hook dispatch locations.
-- `crates/horizon-client-render/src/gfx/native_render.rs`: renderer-level hooks.
+- `Host::mod_screen_open(mod_id)`, `mod_screen_close(mod_id)`, and `mod_screen()`.
+- A mod-owned screen is identified in screen hooks by `NativeScreenView.id == "mod"`; use `host.mod_screen()` to check which mod owns it.
+- `Hooks::screen_render_post` receives a mutable `HudBatch` and `NativeScreenView`.
+- `Hooks::screen_mouse_button_pressed_pre` and release hooks receive the screen, GLFW button and modifiers. Return `Flow::Cancel` to consume the event.
+- Scroll, key and character input hooks are also present.
+- `Host::fill`, `Host::quad` and `Host::text` draw into the GUI batch in GUI pixels.
+- Android touch handling routes pointer movement and touch taps through window cursor/mouse events in `crates/horizon-client/src/game/android_input.rs`. Drag/scroll/IME behavior still requires device validation.
 
-## What this means for the unified client
+Relevant source files at the pinned commit:
+- `docs/native-mods.md`
+- `docs/api/mod-files.md`
+- `crates/cargo-horizon-mod/template/native/horizon-mixin.toml`
+- `crates/cargo-horizon-mod/template/native/api.toml`
+- `crates/cargo-horizon-mod/template/native/lib.rs`
+- `crates/horizon-client/src/mod_api.rs`
+- `crates/horizon-client/src/mod_api/generated.rs`
+- `crates/horizon-client/src/mod_api/generated_host.rs`
+- `crates/horizon-client/src/game/android_input.rs`
 
-### Feasible with documented native hooks
-- Draw HUD panels and custom shapes through the `hud` hook and Host drawing helpers.
-- Read keyboard and mouse button events through the `key` hook.
-- Use `frame`/tick hooks for client-side updates.
-- Use `health_hud` to replace health/armor/food/air rows, subject to its exact contract.
-- Use screen hooks for supported existing screen contexts and render hooks for supported rendering work.
-- Store module settings in the documented native config directory, using a project-owned config file.
+## Current prototype
 
-### Still requires a proof of concept
-The Glasswurst-style **free-standing, interactive, three-column client menu** is not proven by the basic SDK examples. The legacy WASM UI API only exposes stacked text/button/list widgets and the legacy runtime is documented as no longer running those mods. Native hook contracts include GUI rendering and screen events, but the exact way to create a new standalone screen, receive pointer coordinates/touch input, and own focus must be demonstrated from source before committing to that architecture.
+The project contains a native trait-mod bundle at `native/horizon_pvp_plus/`. It is pinned to the reported Horizon source commit, registers a `/horizonpvp` command, draws a prototype glass panel, and handles category/module selection clicks.
 
-Do not mistake the block-container `screen` / `screen_draw` hooks for a general-purpose client settings screen: their documented contract is for a mod block's container screen.
+This is not yet a verified installable release. The module toggles are placeholders. The first CI compile attempt failed because the Ubuntu runner lacked ALSA development headers; the workflow was updated to install `pkg-config` and `libasound2-dev`. The subsequent run is the authoritative compile check; inspect its logs before claiming code compiles.
 
-## Recommended engineering decision
+## Build and trust constraints
 
-1. Use a **native mod bundle** as the implementation target, pinned to the user's reported Horizon commit.
-2. First build a minimal, harmless native proof of concept using the supported template and launcher workflow. Do not yet add a large module framework.
-3. Separately prove the menu lifecycle: open/close, draw, touch/mouse coordinates, click routing, keyboard focus and Android back/Escape behavior.
-4. If the hooks cannot provide a standalone screen, decide whether a small, explicitly version-pinned native integration is feasible. Do not promise an SDK-only glass menu.
-5. Once the shell path is proven, add a data-driven module registry and independent module settings. Start with visual/HUD modules.
+- The target's documented template is `cargo horizon-mod new <path> --template native --horizon <commit>`.
+- The template's bundle structure is the source of truth; do not invent extra manifest fields.
+- The native build/trust flow is launcher-specific. Verify the user's installed launcher version and the exact command before asking them to build.
+- Native code is privileged and always on in the resulting game build. The user must review and explicitly approve trust before any build/install step that grants native code.
+- Do not patch or redistribute the Horizon APK.
 
-## Compatibility and safety
-- The target commit is the user's reported build ID; re-check the actual app's commit and launcher before building.
-- Native code runs with the player's rights and requires a trust/build confirmation. Never trigger or imply that the user has trusted native code without their explicit consent.
-- No APK patching or redistribution.
-- No aim assist, auto-clicking, automated attacks, reach changes, trigger bots, packet manipulation or anti-cheat bypasses.
-- No feature is complete until it builds and is tested on the user's device.
+## Scope
+
+Focus on visual/HUD, accessibility, performance diagnostics and legitimate client-side QoL. Exclude aim assistance, automated attacks/clicking, reach changes, trigger bots, packet manipulation and anti-cheat bypasses.
+
+## Remaining proof points
+
+1. CI compilation against the pinned Horizon commit.
+2. Confirm actual installed app build matches the target commit.
+3. Build the bundle through the installed launcher's documented workflow.
+4. Test open/draw/click/close on Android.
+5. Test scroll, keyboard/IME and Android back/Escape.
+6. Implement actual feature modules only after their source hooks and runtime behavior are verified.
