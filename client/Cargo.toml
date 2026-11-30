@@ -1,0 +1,13 @@
+[package]
+name = "horizon-pvp-plus"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Unified client-side HUD and quality-of-life suite for Horizon Android"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+horizon-mod-sdk = { git = "https://github.com/GoyDevv/Horizon-Android", rev = "f1a105d2745a866fe287a8159738c0a20421f772" }
