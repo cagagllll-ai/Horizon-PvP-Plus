@@ -30,7 +30,7 @@ These are organizational groups, not promises every feature is already supported
 Do not implement aim assistance, auto-clicking, automated attacks, reach or attack-speed changes, trigger bots, packet manipulation, anti-cheat bypasses or other server-authoritative gameplay manipulation. Focus on client-side HUD, accessibility, visual customization, performance diagnostics and legitimate QoL.
 
 ## Architecture
-- Use Horizon's **native mod bundle** system (`.hnmod`, or combined native/content `.hmod` only where the target launcher supports it).
+- Use Horizon's **native mod bundle** system (`.hnmod`). `.hmod` is the content-mod format; a combined native/content `.hmod` is supported only by launcher/game versions that explicitly implement it. The user's Mods-page `.hmod HTTPS link` field is not assumed to install native `.hnmod` bundles. See `docs/LAUNCHER_INSTALL_PATH.md`.
 - Native mods are built into the game by Horizon's launcher and require explicit trust. They are not ordinary standalone WASM plugins.
 - Do not use the legacy `horizon-mod-sdk` WASM examples as a production route; the target commit's mod-file docs say legacy `mod.wasm` no longer runs.
 - Use named native hook points where possible, pinned to the user's target Horizon commit.
