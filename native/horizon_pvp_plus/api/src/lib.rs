@@ -145,8 +145,7 @@ impl HorizonPvpPlus {
             0.0
         } else {
             let started = HUD_ANIMATION_START.get_or_init(Instant::now);
-            let phase =
-                started.elapsed().as_secs_f32() * std::f32::consts::TAU / 3.2;
+            let phase = started.elapsed().as_secs_f32() * std::f32::consts::TAU / 3.2;
             (phase.sin() + 1.0) * 0.5
         };
         if Self::setting_enabled(host, "show_keystrokes") {
@@ -307,7 +306,9 @@ impl Hooks for HorizonPvpPlus {
             .push(format!("Show LMB / RMB buttons: {mouse}"));
         event.buttons.push(format!("Show CPS counter: {cps}"));
         event.buttons.push(format!("Show Keystrokes HUD: {keys}"));
-        event.buttons.push(format!("Performance Mode: {performance}"));
+        event
+            .buttons
+            .push(format!("Performance Mode: {performance}"));
     }
 
     fn settings_click(&self, host: &mut dyn Host, event: &mut SettingsClickEvent<'_>) {
