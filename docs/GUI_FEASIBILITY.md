@@ -13,7 +13,7 @@ The target commit's generated native API exposes the following documented interf
 - The host exposes `fill(batch, rect, argb)`, `quad(batch, points, argb)`, and `text(batch, text, at, rgb, shadow)` for custom GUI drawing.
 - The API docs explicitly say the mod draws its screen in `native_screen_render_post` and handles clicks, scroll, keys and typing there.
 
-These contracts support a real custom screen rather than the legacy WASM menu. They are native privileged code, not a sandboxed SDK.
+These contracts support a real custom screen rather than the legacy WASM menu. The prototype now handles Escape with `screen_key_pressed_pre` (API 104, included in pinned API 111) and consumes the key before vanilla can act on it. They are native privileged code, not a sandboxed SDK.
 
 ## Android touch evidence
 
