@@ -4,7 +4,7 @@ A unified, modular client-side enhancement suite for Horizon Android. The visual
 
 ## Current status
 
-**Prototype / not a release.** The repository contains a native Rust trait-mod screen prototype and a GitHub Actions compile check. It is not yet confirmed to build, install, or run on the user's phone.
+**Prototype / not a release.** The base native screen prototype passed `cargo check` against the pinned Horizon source. Later command-registration and module-catalog changes are being rechecked by CI. The launcher package, install and on-device behavior are not yet verified.
 
 ## Target compatibility
 
