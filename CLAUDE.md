@@ -1,34 +1,34 @@
 # Claude instructions — Horizon PvP+
 
-You are a coding agent on the Horizon PvP+ project. Read `PROJECT_STATE.md` first and keep it updated.
+Read `PROJECT_STATE.md`, `docs/COMPATIBILITY_AUDIT.md`, and `CLIENT_DESIGN.md` before changing code.
 
-## First task: source audit, not speculative implementation
-Target source is `GoyDevv/Horizon-Android` at commit
-`f1a105d2745a866fe287a8159738c0a20421f772` (the user's reported installed build).
+## Product
+Build Horizon PvP+ as one unified, modular client-side enhancement suite for Horizon Android. The uploaded Glasswurst screenshot is a design reference only. Do not copy its branding, logo, text, assets, or cheat functionality. Use original Horizon PvP+ branding.
 
-1. Read the target commit's `AGENTS.md`, `docs/native-mods.md`, `docs/mods.md`, and relevant source files.
-2. Establish whether the target build supports native mixin bundles, the WASM `horizon-mod-sdk`, or both, and explain which is appropriate for an overlay.
-3. Locate the exact native mod template and inspect its manifest, hook declarations, Rust helper layout, dependencies, build command, and install artifact.
-4. Inspect the official FPS overlay and keystrokes implementations where available. Reuse documented public patterns, not guessed APIs.
-5. Confirm the user's installed build's compatibility and whether the documented hooks existed at that exact commit. Do not silently use APIs added after the target commit.
-6. Write findings to `docs/COMPATIBILITY_AUDIT.md` with exact source links and a concise decision.
+## First task
+Design and implement the client shell described in `CLIENT_DESIGN.md`, but first inspect the target Horizon SDK's actual UI/render APIs and official FPS/Keystrokes implementations. Establish whether the SDK can render the proposed full-screen settings interface and overlays. If not, document the limitation and propose the smallest supported alternative before implementing.
 
-## Implementation rules
-- Do not start feature code until the audit identifies a valid supported path.
-- Never invent APIs, hook names, structs, config fields, manifest keys, or package formats.
-- Do not treat Java Fabric/Forge JARs or Sodium as directly loadable.
-- Do not patch the Horizon APK or bundle Mojang/Microsoft proprietary assets.
-- Keep features client-side and fair-play oriented. No aim assist, reach, attack-speed changes, packet manipulation, or anti-cheat bypasses.
-- Make small, reviewable commits. Include build/test commands and honest test status.
-- Do not claim a build or device test passed unless the command actually ran and the output proves it.
-- Preserve user data; never delete or overwrite unrelated repository files.
+## Required shell
+- Category navigation, module search, module list with enable/disable switches, selected-module settings panel.
+- Categories: Combat, Movement, Player, Render, World, Misc, Client.
+- Glass-like translucent panels, rounded corners, subtle violet/blue/cyan accents, soft depth, dark theme.
+- Responsive touch-first mobile layout; collapse the desktop three-column layout appropriately on narrow screens.
+- Data-driven module registry and shared settings/persistence patterns.
+- Placeholder modules must be clearly marked planned/unavailable, never represented as working.
 
-## Planned feature order
-1. FPS overlay only if the target build does not already provide it.
-2. Keystrokes and mouse CPS.
-3. Custom crosshair.
-4. Configurable HUD positions, scale, colors, and visibility.
-5. Additional visual-only PvP features after the prototype works.
+## Allowed scope
+Client-side HUD, visual customization, accessibility, performance diagnostics and legitimate quality-of-life features.
 
-## Working style
-Prefer automation and make progress independently when source evidence is sufficient. If a task requires a phone-side action, build environment, permission, or missing user choice, stop at that boundary and give one exact instruction. Do not ask the user to copy large code blocks manually.
+## Excluded
+No aim assist, auto-clicker, automated attacks, reach modification, trigger bots, packet manipulation, anti-cheat bypasses, or other server-authoritative gameplay manipulation.
+
+## Engineering rules
+- Target commit: `GoyDevv/Horizon-Android` at `f1a105d2745a866fe287a8159738c0a20421f772`.
+- Do not invent APIs, hooks, manifest fields, package formats or build commands.
+- Do not assume a Java Fabric/Forge JAR or Sodium can load in Horizon.
+- Prefer supported `horizon-mod-sdk` interfaces for HUD/client features. Use native mixins only when source evidence proves necessary.
+- Do not patch or redistribute the Horizon APK.
+- Check third-party code and asset licenses before reuse.
+- Make small reviewable commits. Include build/test commands and honest results.
+- Never claim a feature works without successful build and device validation.
+- Do not overwrite unrelated files or ask the user to copy large code blocks manually.
