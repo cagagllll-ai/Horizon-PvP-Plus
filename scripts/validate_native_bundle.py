@@ -18,6 +18,7 @@ EXPECTED_HORIZON = "f1a105d2745a866fe287a8159738c0a20421f772"
 EXPECTED_API_PATH = "api"
 EXPECTED_MIXINS = "1e758beab4f00b7ab82183f5b4a7ec4f42599a98"
 EXPECTED_GAME = "26.3"
+EXPECTED_HOOKS_API = 111
 
 
 def fail(message: str) -> None:
@@ -52,6 +53,8 @@ def main() -> None:
         fail("horizon-native.json horizon pin does not match the project target")
     if native_manifest.get("mixins") != EXPECTED_MIXINS:
         fail("horizon-native.json mixins pin does not match the Android build script")
+    if native_manifest.get("hooks") != EXPECTED_HOOKS_API:
+        fail(f"horizon-native.json must declare hooks API {EXPECTED_HOOKS_API}")
 
     mixin_path = BUNDLE / "horizon-mixin.toml"
     api_manifest_path = BUNDLE / EXPECTED_API_PATH / "Cargo.toml"
