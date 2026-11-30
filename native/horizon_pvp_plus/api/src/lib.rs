@@ -8,7 +8,7 @@ use std::{
 };
 
 use horizon_client::mod_api::{
-    CommandEvent, CommandsEvent, Corner, Flow, FrameEvent, Hooks, Host, HudEvent, KeyEvent,
+    CommandEvent, CommandsEvent, Corner, Flow, FrameEvent, Hooks, Host, HudEvent, KeyEvent, NativeMod, SettingsClickEvent, SettingsEvent,
     ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent,
 };
 
@@ -59,6 +59,23 @@ pub fn hooks() -> Box<dyn Hooks> {
 struct HorizonPvpPlus;
 
 impl HorizonPvpPlus {
+    fn setting(host: &dyn Host, key: &str, default: &str) -> String {
+        host.setting(MOD_ID, key).unwrap_or_else(|| default.to_owned())
+    }
+
+    fn setting_enabled(host: &dyn Host, key: &str) -> bool {
+        Self::setting(host, key, "true") == "true"
+    }
+
+    fn hud_corner(host: &dyn Host) -> Corner {
+        match Self::setting(host, "hud_corner", "Bottom Left").as_str() {
+            "Top Left" => Corner::TopLeft,
+            "Top Right" => Corner::TopRight,
+            "Bottom Right" => Corner::BottomRight,
+            _ => Corner::BottomLeft,
+        }
+    }
+
     fn draw_key(
         &self,
         host: &dyn Host,
@@ -85,7 +102,9 @@ impl HorizonPvpPlus {
 
     fn draw_hud(&self, host: &dyn Host, event: &mut HudEvent<'_>) {
         // Keep the overlay unobtrusive and let Horizon stack it around other HUD panels.
-        let (x, y) = event.corners.place(Corner::BottomRight, 112.0, 91.0);
+        let corner = Self::hud_corner(host);
+        if Self::setting_enabled(host, "show_keystrokes") {
+        let (x, y) = event.corners.place(corner, 112.0, 91.0);
         host.fill(event.batch, [x, y, 112.0, 91.0], 0xC9101425);
         host.fill(event.batch, [x, y, 112.0, 2.0], 0xFF8A70FF);
         host.text(
@@ -146,22 +165,78 @@ impl HorizonPvpPlus {
             KEY_SPACE.load(Ordering::Relaxed),
         );
 
-        let (cx, cy) = event.corners.place(Corner::BottomLeft, 116.0, 27.0);
-        host.fill(event.batch, [cx, cy, 116.0, 27.0], 0xC9101425);
-        host.fill(event.batch, [cx, cy, 2.0, 27.0], 0xFF36D9C5);
-        let lmb = LMB_CPS.load(Ordering::Relaxed);
-        let rmb = RMB_CPS.load(Ordering::Relaxed);
-        host.text(
-            event.batch,
-            &format!("LMB  {lmb}  |  RMB  {rmb} CPS"),
-            [cx + 7.0, cy + 9.0],
-            0xFFE4E9FF,
-            true,
-        );
+        }
+        if Self::setting_enabled(host, "show_mouse_buttons") {
+            let (cx, cy) = event.corners.place(corner, 116.0, 27.0);
+            host.fill(event.batch, [cx, cy, 116.0, 27.0], 0xC9101425);
+            host.fill(event.batch, [cx, cy, 2.0, 27.0], 0xFF36D9C5);
+            let lmb = LMB_CPS.load(Ordering::Relaxed);
+            let rmb = RMB_CPS.load(Ordering::Relaxed);
+            let label = if Self::setting_enabled(host, "show_cps") {
+                format!("LMB {lmb}  |  RMB {rmb} CPS")
+            } else {
+                "LMB  |  RMB".to_owned()
+            };
+            host.text(event.batch, &label, [cx + 7.0, cy + 9.0], 0xFFE4E9FF, true);
+        }
     }
 }
 
 impl Hooks for HorizonPvpPlus {
+    fn mods(&self, _host: &mut dyn Host, event: &mut horizon_client::mod_api::ModsEvent<'_>) {
+        event.mods.push(NativeMod {
+            id: MOD_ID.to_owned(),
+            title: "Horizon PvP Plus 0.1.0".to_owned(),
+            description: "A touch-friendly PvP HUD and client utility suite".to_owned(),
+            keys: vec![],
+        });
+    }
+
+    fn settings(&self, host: &mut dyn Host, event: &mut SettingsEvent<'_>) {
+        if event.mod_id != MOD_ID {
+            return;
+        }
+        let corner = Self::setting(host, "hud_corner", "Bottom Left");
+        let mouse = if Self::setting_enabled(host, "show_mouse_buttons") { "ON" } else { "OFF" };
+        let cps = if Self::setting_enabled(host, "show_cps") { "ON" } else { "OFF" };
+        let keys = if Self::setting_enabled(host, "show_keystrokes") { "ON" } else { "OFF" };
+        event.buttons.push(format!("Corner: {corner}"));
+        event.buttons.push(format!("Show LMB / RMB buttons: {mouse}"));
+        event.buttons.push(format!("Show CPS counter: {cps}"));
+        event.buttons.push(format!("Show Keystrokes HUD: {keys}"));
+    }
+
+    fn settings_click(&self, host: &mut dyn Host, event: &mut SettingsClickEvent<'_>) {
+        if event.mod_id != MOD_ID {
+            return;
+        }
+        match event.button {
+            0 => {
+                let current = Self::setting(host, "hud_corner", "Bottom Left");
+                let next = match current.as_str() {
+                    "Bottom Left" => "Bottom Right",
+                    "Bottom Right" => "Top Right",
+                    "Top Right" => "Top Left",
+                    _ => "Bottom Left",
+                };
+                host.set_setting(MOD_ID, "hud_corner", next);
+            }
+            1 => {
+                let next = if Self::setting_enabled(host, "show_mouse_buttons") { "false" } else { "true" };
+                host.set_setting(MOD_ID, "show_mouse_buttons", next);
+            }
+            2 => {
+                let next = if Self::setting_enabled(host, "show_cps") { "false" } else { "true" };
+                host.set_setting(MOD_ID, "show_cps", next);
+            }
+            3 => {
+                let next = if Self::setting_enabled(host, "show_keystrokes") { "false" } else { "true" };
+                host.set_setting(MOD_ID, "show_keystrokes", next);
+            }
+            _ => {}
+        }
+    }
+
     fn frame(&self, host: &mut dyn Host, _event: &mut FrameEvent) {
         if CLOSE_REQUESTED.swap(false, Ordering::Relaxed) {
             host.mod_screen_close(MOD_ID);
