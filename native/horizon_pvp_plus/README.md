@@ -1,6 +1,6 @@
 # Horizon PvP+ native prototype
 
-**Current revision: v0.1.1 — Touch Access**
+**Current revision: v0.1.2 — Layout & Controls**
 
 This is the first native trait-mod prototype for the unified Horizon PvP+ client.
 
@@ -10,9 +10,13 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Native standalone-screen hook API: 111
 - Mod id: `horizon_pvp_plus`
 
-## Revision v0.1.1 — Touch Access
-- Bumped native bundle, mixin and crate versions to `0.1.1`; the Mods list title identifies this revision.
-- Includes the touch-launch settings action.
+## Revision v0.1.2 — Layout & Controls
+- Added a configurable `open_menu` key binding, default Right Ctrl.
+- Added HUD position presets: Top Left, Top Center and Top Right.
+- Split LMB and RMB into independent pressed-state tiles with independent CPS counts.
+- Added Shift and Ctrl key indicators.
+- Added drag-to-reposition for the client window (position applies on release).
+- Bumped native bundle, mixin and crate versions to `0.1.2`.
 
 ## Implemented in source (device verification still required)
 - Native mod-owned screen with original dark glass-style panel, category navigation, module catalog and inactive-state detail pane.
