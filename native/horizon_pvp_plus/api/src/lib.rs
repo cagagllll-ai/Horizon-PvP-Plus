@@ -516,6 +516,7 @@ impl Hooks for HorizonPvpPlus {
         } else {
             "OFF"
         };
+        event.buttons.push("Open Horizon PvP+ Menu".to_owned());
         event.buttons.push(format!("Corner: {corner}"));
         event
             .buttons
@@ -539,6 +540,9 @@ impl Hooks for HorizonPvpPlus {
         }
         match event.button {
             0 => {
+                let _ = host.mod_screen_open(MOD_ID);
+            }
+            1 => {
                 let current = Self::setting(host, "hud_corner", "Bottom Left");
                 let next = match current.as_str() {
                     "Bottom Left" => "Bottom Right",
@@ -548,7 +552,7 @@ impl Hooks for HorizonPvpPlus {
                 };
                 host.set_setting(MOD_ID, "hud_corner", next);
             }
-            1 => {
+            2 => {
                 let next = if Self::setting_enabled(host, "show_mouse_buttons") {
                     "false"
                 } else {
@@ -556,7 +560,7 @@ impl Hooks for HorizonPvpPlus {
                 };
                 host.set_setting(MOD_ID, "show_mouse_buttons", next);
             }
-            2 => {
+            3 => {
                 let next = if Self::setting_enabled(host, "show_cps") {
                     "false"
                 } else {
@@ -564,7 +568,7 @@ impl Hooks for HorizonPvpPlus {
                 };
                 host.set_setting(MOD_ID, "show_cps", next);
             }
-            3 => {
+            4 => {
                 let next = if Self::setting_enabled(host, "show_keystrokes") {
                     "false"
                 } else {
@@ -572,7 +576,7 @@ impl Hooks for HorizonPvpPlus {
                 };
                 host.set_setting(MOD_ID, "show_keystrokes", next);
             }
-            4 => {
+            5 => {
                 let next = if Self::setting(host, "performance_mode", "false") == "true" {
                     "false"
                 } else {
@@ -580,7 +584,7 @@ impl Hooks for HorizonPvpPlus {
                 };
                 host.set_setting(MOD_ID, "performance_mode", next);
             }
-            5 => {
+            6 => {
                 let next = if Self::setting(host, "show_fps", "false") == "true" {
                     "false"
                 } else {
