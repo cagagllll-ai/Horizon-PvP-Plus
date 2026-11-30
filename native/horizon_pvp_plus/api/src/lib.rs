@@ -34,6 +34,8 @@ static KEY_SPACE: AtomicBool = AtomicBool::new(false);
 static CLICKS: Mutex<VecDeque<(Instant, bool)>> = Mutex::new(VecDeque::new());
 static LMB_CPS: AtomicUsize = AtomicUsize::new(0);
 static RMB_CPS: AtomicUsize = AtomicUsize::new(0);
+static FPS: AtomicUsize = AtomicUsize::new(0);
+static FRAME_TIMES: Mutex<VecDeque<Instant>> = Mutex::new(VecDeque::new());
 static HUD_ANIMATION_START: OnceLock<Instant> = OnceLock::new();
 static LMB_DOWN: AtomicBool = AtomicBool::new(false);
 static RMB_DOWN: AtomicBool = AtomicBool::new(false);
@@ -433,6 +435,20 @@ impl HorizonPvpPlus {
                 performance_mode,
             );
         }
+        if Self::setting(host, "show_fps", "false") == "true" {
+            let (fx, fy) = event.corners.place(corner, 76.0, 25.0);
+            if !performance_mode {
+                host.fill(event.batch, [fx - 1.0, fy - 1.0, 78.0, 27.0], 0x665F57A8);
+            }
+            host.fill(event.batch, [fx, fy, 76.0, 25.0], 0x68101828);
+            host.text(
+                event.batch,
+                &format!("FPS {}", FPS.load(Ordering::Relaxed)),
+                [fx + 7.0, fy + 8.0],
+                0xFFEAF0FFFF,
+                true,
+            );
+        }
         if Self::setting_enabled(host, "show_mouse_buttons") {
             let (cx, cy) = event.corners.place(corner, 116.0, 27.0);
             if performance_mode {
@@ -515,6 +531,8 @@ impl Hooks for HorizonPvpPlus {
         event
             .buttons
             .push(format!("Performance Mode: {performance}"));
+        let fps = if Self::setting(host, "show_fps", "false") == "true" { "ON" } else { "OFF" };
+        event.buttons.push(format!("Show FPS Counter: {fps}"));
     }
 
     fn settings_click(&self, host: &mut dyn Host, event: &mut SettingsClickEvent<'_>) {
@@ -564,6 +582,14 @@ impl Hooks for HorizonPvpPlus {
                 };
                 host.set_setting(MOD_ID, "performance_mode", next);
             }
+            5 => {
+                let next = if Self::setting(host, "show_fps", "false") == "true" {
+                    "false"
+                } else {
+                    "true"
+                };
+                host.set_setting(MOD_ID, "show_fps", next);
+            }
             _ => {}
         }
     }
@@ -574,6 +600,11 @@ impl Hooks for HorizonPvpPlus {
         }
 
         let now = Instant::now();
+        if let Ok(mut frames) = FRAME_TIMES.lock() {
+            frames.push_back(now);
+            frames.retain(|at| now.duration_since(*at).as_secs_f32() < 1.0);
+            FPS.store(frames.len(), Ordering::Relaxed);
+        }
         if let Ok(mut clicks) = CLICKS.lock() {
             clicks.retain(|(at, _)| now.duration_since(*at).as_secs_f32() < 1.0);
             let left = clicks.iter().filter(|(_, left)| *left).count();
