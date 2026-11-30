@@ -1,5 +1,8 @@
 # Horizon PvP+ — Project State
 
+## Current revision
+- **v0.1.1 — Touch Access**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
+
 ## Product
 A unified, modular client-side enhancement suite for Horizon Android. Use original Horizon PvP+ branding; the supplied discontinued-client image is a design reference only.
 
@@ -35,6 +38,9 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Need to verify the launcher's Native build status for the selected instance, successful Compile result, and that the selected instance contains `horizon_pvp_plus`.
 - Need on-device tests for Right Ctrl, command registration, screen render/taps, Escape/back, rotation, HUD alignment, keyboard/IME and sustained performance.
 - Do not infer that a Mods row marked ACTIVE means the selected game instance is running the compiled native build.
+
+## Revision history
+- `v0.1.1 — Touch Access`: version bump across package metadata and visible Mods title; includes the touch-launch settings action. Requires a fresh Horizon native compile and device verification.
 
 ## Verification
 - Native API check run [46498347830](https://github.com/cagagllll-ai/Horizon-PvP-Plus/actions/runs/46498347830) passed Rust formatting, native bundle metadata validation, `cargo check`, and crate tests.
