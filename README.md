@@ -4,7 +4,7 @@ A unified, modular client-side enhancement suite for Horizon Android. The visual
 
 ## Current status
 
-**Prototype / not a release.** The base native screen prototype passed `cargo check` against the pinned Horizon source. Later command-registration and module-catalog changes are being rechecked by CI. The launcher package, install and on-device behavior are not yet verified.
+**In-game test candidate / not a finished client release.** The latest GitHub Actions run passed Rust formatting, bundle metadata validation, `cargo check`, crate tests, source `.hnmod` packaging and artifact upload. The artifact is a source bundle; Horizon's Android build service must still compile it, and the screen has not yet been tested on-device.
 
 ## Target compatibility
 
