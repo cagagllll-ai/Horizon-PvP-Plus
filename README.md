@@ -33,6 +33,15 @@ The compile workflow checks the native API crate against the pinned Horizon sour
 
 Native mods are privileged code running with the game's rights and are always on in the resulting game build. Review all source and explicitly approve native-code trust before building/installing. No APK patching, automated attacks, aim assistance, reach changes, packet manipulation or anti-cheat bypasses.
 
+## Project documents
+
+- [Client design](CLIENT_DESIGN.md)
+- [Module catalog and implementation order](docs/MODULE_CATALOG.md)
+- [Compatibility audit](docs/COMPATIBILITY_AUDIT.md)
+- [Standalone screen feasibility](docs/GUI_FEASIBILITY.md)
+- [Android device acceptance test](docs/DEVICE_TEST_PLAN.md)
+- [Claude development instructions](CLAUDE.md)
+
 ## Roadmap
 
 1. Pass native API compile check.
