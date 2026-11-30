@@ -61,30 +61,85 @@ impl HorizonPvpPlus {
         host.fill(event.batch, [left, top, panel_w, 48.0], 0xF0262946);
         host.fill(event.batch, [left, top + 46.0, panel_w, 2.0], 0xFF7968FF);
 
-        host.text(event.batch, "HORIZON PvP+", [left + 18.0, top + 15.0], 0xFFFFFFFF, true);
-        host.text(event.batch, "ONE CLIENT. YOUR MODULES.", [left + 180.0, top + 18.0], 0xFFB8C5F5, false);
-        host.fill(event.batch, [left + panel_w - 38.0, top + 10.0, 28.0, 28.0], 0x664A4E70);
-        host.text(event.batch, "X", [left + panel_w - 29.0, top + 17.0], 0xFFFFFFFF, true);
+        host.text(
+            event.batch,
+            "HORIZON PvP+",
+            [left + 18.0, top + 15.0],
+            0xFFFFFFFF,
+            true,
+        );
+        host.text(
+            event.batch,
+            "ONE CLIENT. YOUR MODULES.",
+            [left + 180.0, top + 18.0],
+            0xFFB8C5F5,
+            false,
+        );
+        host.fill(
+            event.batch,
+            [left + panel_w - 38.0, top + 10.0, 28.0, 28.0],
+            0x664A4E70,
+        );
+        host.text(
+            event.batch,
+            "X",
+            [left + panel_w - 29.0, top + 17.0],
+            0xFFFFFFFF,
+            true,
+        );
 
         let nav_w = 142.0;
         let list_w = 226.0;
         let body_y = top + 60.0;
         let body_h = panel_h - 74.0;
 
-        host.fill(event.batch, [left + 10.0, body_y, nav_w, body_h], 0xAA101426);
-        host.fill(event.batch, [left + nav_w + 18.0, body_y, list_w, body_h], 0xAA111629);
-        host.fill(event.batch, [left + nav_w + list_w + 28.0, body_y, panel_w - nav_w - list_w - 46.0, body_h], 0xAA111629);
+        host.fill(
+            event.batch,
+            [left + 10.0, body_y, nav_w, body_h],
+            0xAA101426,
+        );
+        host.fill(
+            event.batch,
+            [left + nav_w + 18.0, body_y, list_w, body_h],
+            0xAA111629,
+        );
+        host.fill(
+            event.batch,
+            [
+                left + nav_w + list_w + 28.0,
+                body_y,
+                panel_w - nav_w - list_w - 46.0,
+                body_h,
+            ],
+            0xAA111629,
+        );
 
         for (i, label) in CATEGORIES.iter().enumerate() {
             let y = body_y + 12.0 + i as f32 * 34.0;
             let active = CATEGORY.load(Ordering::Relaxed) == i;
             if active {
-                host.fill(event.batch, [left + 16.0, y - 5.0, nav_w - 12.0, 28.0], 0xFF6654D9);
+                host.fill(
+                    event.batch,
+                    [left + 16.0, y - 5.0, nav_w - 12.0, 28.0],
+                    0xFF6654D9,
+                );
             }
-            host.text(event.batch, label, [left + 28.0, y], if active { 0xFFFFFFFF } else { 0xFFB8BCD0 }, false);
+            host.text(
+                event.batch,
+                label,
+                [left + 28.0, y],
+                if active { 0xFFFFFFFF } else { 0xFFB8BCD0 },
+                false,
+            );
         }
 
-        host.text(event.batch, "MODULES", [left + nav_w + 30.0, body_y + 12.0], 0xFF9FA9CE, false);
+        host.text(
+            event.batch,
+            "MODULES",
+            [left + nav_w + 30.0, body_y + 12.0],
+            0xFF9FA9CE,
+            false,
+        );
         let category = CATEGORY.load(Ordering::Relaxed);
         let mut row = 0usize;
         for (index, (name, description, group)) in MODULES.iter().enumerate() {
@@ -94,28 +149,97 @@ impl HorizonPvpPlus {
             let y = body_y + 42.0 + row as f32 * 58.0;
             let selected = SELECTED_MODULE.load(Ordering::Relaxed) == index;
             if selected {
-                host.fill(event.batch, [left + nav_w + 24.0, y - 7.0, list_w - 12.0, 50.0], 0xFF303454);
+                host.fill(
+                    event.batch,
+                    [left + nav_w + 24.0, y - 7.0, list_w - 12.0, 50.0],
+                    0xFF303454,
+                );
             }
-            host.text(event.batch, name, [left + nav_w + 34.0, y], 0xFFFFFFFF, false);
-            host.text(event.batch, description, [left + nav_w + 34.0, y + 19.0], 0xFF9EA7C1, false);
+            host.text(
+                event.batch,
+                name,
+                [left + nav_w + 34.0, y],
+                0xFFFFFFFF,
+                false,
+            );
+            host.text(
+                event.batch,
+                description,
+                [left + nav_w + 34.0, y + 19.0],
+                0xFF9EA7C1,
+                false,
+            );
             row += 1;
         }
 
         let selected = SELECTED_MODULE.load(Ordering::Relaxed);
         let settings_x = left + nav_w + list_w + 42.0;
-        if let Some((name, description, group)) = MODULES.get(selected).filter(|m| m.2 == category) {
-            host.text(event.batch, name, [settings_x, body_y + 18.0], 0xFFFFFFFF, true);
-            host.text(event.batch, description, [settings_x, body_y + 42.0], 0xFFB6BED6, false);
-            host.text(event.batch, "MODULE STATUS", [settings_x, body_y + 92.0], 0xFF9FA9CE, false);
-            host.fill(event.batch, [settings_x, body_y + 112.0, 190.0, 32.0], 0xFF3C405A);
-            host.text(event.batch, "PLANNED — NOT ACTIVE", [settings_x + 10.0, body_y + 122.0], 0xFFFFFFFF, false);
+        if let Some((name, description, group)) = MODULES.get(selected).filter(|m| m.2 == category)
+        {
+            host.text(
+                event.batch,
+                name,
+                [settings_x, body_y + 18.0],
+                0xFFFFFFFF,
+                true,
+            );
+            host.text(
+                event.batch,
+                description,
+                [settings_x, body_y + 42.0],
+                0xFFB6BED6,
+                false,
+            );
+            host.text(
+                event.batch,
+                "MODULE STATUS",
+                [settings_x, body_y + 92.0],
+                0xFF9FA9CE,
+                false,
+            );
+            host.fill(
+                event.batch,
+                [settings_x, body_y + 112.0, 190.0, 32.0],
+                0xFF3C405A,
+            );
+            host.text(
+                event.batch,
+                "PLANNED — NOT ACTIVE",
+                [settings_x + 10.0, body_y + 122.0],
+                0xFFFFFFFF,
+                false,
+            );
         } else {
-            host.text(event.batch, "More modules coming soon", [settings_x, body_y + 24.0], 0xFFB6BED6, true);
-            host.text(event.batch, "This category has no prototype entries yet.", [settings_x, body_y + 48.0], 0xFF9EA7C1, false);
+            host.text(
+                event.batch,
+                "More modules coming soon",
+                [settings_x, body_y + 24.0],
+                0xFFB6BED6,
+                true,
+            );
+            host.text(
+                event.batch,
+                "This category has no prototype entries yet.",
+                [settings_x, body_y + 48.0],
+                0xFF9EA7C1,
+                false,
+            );
         }
 
-        host.text(event.batch, "Prototype screen: module actions are placeholders.", [settings_x, top + panel_h - 38.0], 0xFF9EA7C1, false);
-        host.text(event.batch, "Type /horizonpvp in chat to open. ESC closes.", [left + 18.0, top + panel_h - 18.0], 0xFF9EA7C1, false);
+        host.text(
+            event.batch,
+            "Prototype screen: module actions are placeholders.",
+            [settings_x, top + panel_h - 38.0],
+            0xFF9EA7C1,
+            false,
+        );
+        host.text(
+            event.batch,
+            "Type /horizonpvp in chat to open. ESC closes.",
+            [left + 18.0, top + panel_h - 18.0],
+            0xFF9EA7C1,
+            false,
+        );
     }
 }
 
@@ -172,15 +296,19 @@ impl Hooks for HorizonPvpPlus {
         let list_w = 226.0;
         let body_y = top + 60.0;
 
-        if mouse_x >= left + panel_w - 42.0 && mouse_x <= left + panel_w - 8.0
-            && mouse_y >= top + 8.0 && mouse_y <= top + 42.0
+        if mouse_x >= left + panel_w - 42.0
+            && mouse_x <= left + panel_w - 8.0
+            && mouse_y >= top + 8.0
+            && mouse_y <= top + 42.0
         {
             CLOSE_REQUESTED.store(true, Ordering::Relaxed);
             return Flow::Cancel;
         }
 
-        if mouse_x >= left + 16.0 && mouse_x <= left + nav_w + 4.0
-            && mouse_y >= body_y && mouse_y <= body_y + 7.0 * 34.0 + 12.0
+        if mouse_x >= left + 16.0
+            && mouse_x <= left + nav_w + 4.0
+            && mouse_y >= body_y
+            && mouse_y <= body_y + 7.0 * 34.0 + 12.0
         {
             let row = ((mouse_y - body_y - 12.0) / 34.0).floor().max(0.0) as usize;
             if row < CATEGORIES.len() {
@@ -194,11 +322,15 @@ impl Hooks for HorizonPvpPlus {
             return Flow::Cancel;
         }
 
-        if mouse_x >= left + nav_w + 24.0 && mouse_x <= left + nav_w + list_w + 12.0
-            && mouse_y >= body_y + 34.0 && mouse_y <= body_y + 34.0 + MODULES.len() as f32 * 58.0
+        if mouse_x >= left + nav_w + 24.0
+            && mouse_x <= left + nav_w + list_w + 12.0
+            && mouse_y >= body_y + 34.0
+            && mouse_y <= body_y + 34.0 + MODULES.len() as f32 * 58.0
         {
             let row = ((mouse_y - body_y - 34.0) / 58.0).floor().max(0.0) as usize;
-            if let Some(index) = MODULES.iter().enumerate()
+            if let Some(index) = MODULES
+                .iter()
+                .enumerate()
                 .filter(|(_, module)| module.2 == CATEGORY.load(Ordering::Relaxed))
                 .map(|(index, _)| index)
                 .nth(row)
@@ -212,7 +344,6 @@ impl Hooks for HorizonPvpPlus {
         Flow::Cancel
     }
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -231,7 +362,11 @@ mod tests {
     #[test]
     fn every_category_has_at_least_one_module() {
         for category in 0..CATEGORIES.len() {
-            assert!(MODULES.iter().any(|module| module.2 == category), "empty category: {}", CATEGORIES[category]);
+            assert!(
+                MODULES.iter().any(|module| module.2 == category),
+                "empty category: {}",
+                CATEGORIES[category]
+            );
         }
     }
 }
