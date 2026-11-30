@@ -1,17 +1,24 @@
 # Android device acceptance test
 
-**Target app reported by user:** Horizon Android 1.0.1-dev.119  
-**Target source commit:** `f1a105d2745a866fe287a8159738c0a20421f772`
+**User-reported launcher:** Horizon Android 1.0.1 (home screen short label)  
+**Earlier reported detailed build:** 1.0.1-dev.119  
+**Target source commit currently pinned in project:** f1a105d2745a866fe287a8159738c0a20421f772
 
-Do not perform the native trust/build/install step until the user has reviewed the source and explicitly approved it. Native mods run with the game's privileges.
+Do not perform the native trust/build/install step until the user has reviewed the complete source and explicitly approved it. Native mods run with the game's privileges.
 
 ## Before testing
 
-- Confirm the installed Horizon app and launcher still match the target build/commit.
-- Build through the installed launcher's own documented native-mod workflow.
-- Keep a backup of the current instance/worlds.
+- Confirm the installed Horizon app's exact build ID/source revision in Settings/About. The home screen's short "1.0.1" label is not enough.
+- Confirm the installed Minecraft version and selected instance/profile.
+- Back up the current instance/worlds.
 - Do not overwrite or patch the original APK.
-- Install only the reviewed Horizon PvP+ bundle.
+- Verify the native bundle is built for the exact compatible Horizon revision.
+
+## Installation route
+
+The user's Mods page visibly exposes **Open folder**, **Import file**, and a search field whose placeholder specifically says `.hmod HTTPS link`. Do not assume this URL field installs native `.hnmod` bundles.
+
+The pinned Horizon source distinguishes content `.hmod` packages from native `.hnmod` bundles and documents a separate native mod installation/build path, including Add from GitHub and the explicit native-code trust warning. Confirm the actual installed Android launcher exposes that route before asking the user to install anything. See `docs/LAUNCHER_INSTALL_PATH.md`.
 
 ## Shell checks
 
@@ -33,7 +40,7 @@ Do not perform the native trust/build/install step until the user has reviewed t
 - Confirm all controls remain within the screen and are large enough to tap.
 - Test taps near panel edges and ensure the game does not receive clicks underneath the menu.
 - Test rapid taps, held touch, drag and scroll; record any event that leaks through or gets stuck.
-- Test opening the keyboard if/when search is implemented; verify IME text entry and back dismissal.
+- Test keyboard/IME only after search is implemented.
 - Confirm the menu does not cover or break the game's pause, inventory or system dialogs.
 
 ## Stability checks
@@ -49,6 +56,7 @@ Do not perform the native trust/build/install step until the user has reviewed t
 Record:
 - Horizon version/build ID and source commit
 - Android version and device
+- Minecraft version and instance/profile
 - Screen orientation and UI scale
 - Pass/fail for open, draw, category tap, module tap, close button, Escape/back
 - Pass/fail for touch, drag, scroll and keyboard
