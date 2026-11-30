@@ -1,5 +1,28 @@
 # Horizon PvP+ — full source audit and Claude handoff
 
+## Follow-up implementation after the original audit
+
+The original findings below describe the source as it existed at audited HEAD `575d4fe6b049f2af429680d779319d00a2edf77c`. They are historical and must not be mistaken for current source status.
+
+Current source commit: `4dabc3d28dfce998dfb2b98ed6ffc9cbb1474134`.
+
+Completed in follow-up commits:
+- Restored the mod-owned screen renderer after a regression removed its drawing method.
+- Added the API 111 global Right Ctrl key-down toggle and a regression test for exact key-name/key-down matching.
+- Changed command handling to return `Flow::Continue` if `mod_screen_open` fails, instead of silently consuming the command.
+- Added source implementations for optional FPS HUD, keystrokes, mouse pressed indicators and rolling CPS.
+- Added a Performance Mode setting that skips this mod's decorative HUD glow/reflection only; it does not optimize the Minecraft renderer or guarantee shader FPS.
+- Updated README, project state, module catalog and Claude instructions to distinguish implemented HUD source from inactive placeholders.
+
+Verification:
+- Native API check run [46498347830](https://github.com/cagagllll-ai/Horizon-PvP-Plus/actions/runs/46498347830): passed formatting, metadata validation, `cargo check`, and crate tests.
+- Source package run [46498347905](https://github.com/cagagllll-ai/Horizon-PvP-Plus/actions/runs/46498347905): passed and uploaded `horizon-pvp-plus-hnmod`.
+- These checks do not prove Android launcher compilation, native-build selection, hook dispatch or device behavior. The user's earlier unknown-command report remains unresolved until tested on the correctly selected native build.
+
+Remaining acceptance work is device-side verification and implementing further modules. Do not describe the client as fully feature-complete: most of the 15 catalog entries remain placeholders.
+
+---
+
 Audit date: 2026-12-01  
 Repository: `cagagllll-ai/Horizon-PvP-Plus`, branch `main`  
 Audited HEAD: `575d4fe6b049f2af429680d779319d00a2edf77c`  
