@@ -203,7 +203,7 @@ impl HorizonPvpPlus {
 
         let selected = SELECTED_MODULE.load(Ordering::Relaxed);
         let settings_x = left + nav_w + list_w + 42.0;
-        if let Some((name, description, group)) = MODULES.get(selected).filter(|m| m.2 == category)
+        if let Some((name, description, _group)) = MODULES.get(selected).filter(|m| m.2 == category)
         {
             host.text(
                 event.batch,
@@ -445,7 +445,7 @@ impl HorizonPvpPlus {
                 event.batch,
                 &format!("FPS {}", FPS.load(Ordering::Relaxed)),
                 [fx + 7.0, fy + 8.0],
-                0xFFEAF0FFFF,
+                0xFFEAF0FF,
                 true,
             );
         }
@@ -480,7 +480,7 @@ impl HorizonPvpPlus {
                 event.batch,
                 &label,
                 [cx + 7.0, cy + 9.0],
-                0xFFEAF0FFFF,
+                0xFFEAF0FF,
                 true,
             );
         }
