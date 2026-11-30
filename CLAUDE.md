@@ -1,34 +1,34 @@
 # Claude instructions — Horizon PvP+
 
-Read `PROJECT_STATE.md`, `docs/COMPATIBILITY_AUDIT.md`, and `CLIENT_DESIGN.md` before changing code.
+Read `PROJECT_STATE.md`, `CLIENT_DESIGN.md`, `docs/COMPATIBILITY_AUDIT.md`, and `docs/GUI_FEASIBILITY.md` first.
 
 ## Product
-Build Horizon PvP+ as one unified, modular client-side enhancement suite for Horizon Android. The uploaded Glasswurst screenshot is a design reference only. Do not copy its branding, logo, text, assets, or cheat functionality. Use original Horizon PvP+ branding.
+Build Horizon PvP+ as one unified, modular client-side enhancement suite for Horizon Android. The Glasswurst screenshot is a design reference only. Use original branding and assets; do not copy its name/logo or cheat functionality.
 
-## First task
-Design and implement the client shell described in `CLIENT_DESIGN.md`, but first inspect the target Horizon SDK's actual UI/render APIs and official FPS/Keystrokes implementations. Establish whether the SDK can render the proposed full-screen settings interface and overlays. If not, document the limitation and propose the smallest supported alternative before implementing.
+## Critical technical correction
+Target commit: `GoyDevv/Horizon-Android` at `f1a105d2745a866fe287a8159738c0a20421f772`.
 
-## Required shell
-- Category navigation, module search, module list with enable/disable switches, selected-module settings panel.
-- Categories: Combat, Movement, Player, Render, World, Misc, Client.
-- Glass-like translucent panels, rounded corners, subtle violet/blue/cyan accents, soft depth, dark theme.
-- Responsive touch-first mobile layout; collapse the desktop three-column layout appropriately on narrow screens.
-- Data-driven module registry and shared settings/persistence patterns.
-- Placeholder modules must be clearly marked planned/unavailable, never represented as working.
+Do NOT use the old `horizon-mod-sdk` WASM examples as the production path. The target commit's `docs/api/mod-files.md` calls `mod.wasm` legacy and says it no longer runs. Current code mods are native mixin bundles built into the game by Horizon's launcher. Native code requires explicit user trust and is always on in the resulting game.
 
-## Allowed scope
-Client-side HUD, visual customization, accessibility, performance diagnostics and legitimate quality-of-life features.
+## First assignment
+1. Inspect native template, `native-hooks.json`, native `Hooks` contracts, launcher native-build flow and exact target commit.
+2. Prove a minimal native bundle can be built for the target commit. Do not create or trust/install it on the user's instance without explicit user confirmation.
+3. Prove how a standalone client settings screen can be opened, rendered, clicked/touched, scrolled, text-edited, closed and return focus to gameplay.
+4. Do not confuse the `screen` hooks for mod block-container screens with a general client settings screen.
+5. Write exact evidence and constraints to `docs/GUI_FEASIBILITY.md` and update project state.
+6. Only after these proofs, implement the unified shell.
 
-## Excluded
-No aim assist, auto-clicker, automated attacks, reach modification, trigger bots, packet manipulation, anti-cheat bypasses, or other server-authoritative gameplay manipulation.
+## Design
+Glass-like translucent panel, rounded cards, subtle violet/blue/cyan accents, left categories, searchable module list, selected settings pane, responsive touch-first layout. Categories: Combat, Movement, Player, Render, World, Misc, Client. Placeholder modules must be visibly marked planned.
 
-## Engineering rules
-- Target commit: `GoyDevv/Horizon-Android` at `f1a105d2745a866fe287a8159738c0a20421f772`.
-- Do not invent APIs, hooks, manifest fields, package formats or build commands.
-- Do not assume a Java Fabric/Forge JAR or Sodium can load in Horizon.
-- Prefer supported `horizon-mod-sdk` interfaces for HUD/client features. Use native mixins only when source evidence proves necessary.
+## Scope exclusions
+No aim assist, auto-clicker, automated attacks, reach modification, trigger bots, packet manipulation, anti-cheat bypasses or other server-authoritative gameplay manipulation.
+
+## Engineering
+- Never invent hooks, APIs, helper methods, manifest fields or build commands.
+- Prefer documented stable native hook points where sufficient; otherwise show source evidence for any raw hook.
 - Do not patch or redistribute the Horizon APK.
-- Check third-party code and asset licenses before reuse.
-- Make small reviewable commits. Include build/test commands and honest results.
-- Never claim a feature works without successful build and device validation.
-- Do not overwrite unrelated files or ask the user to copy large code blocks manually.
+- Check third-party licenses before reusing code/assets.
+- Make small reviewable commits with build/test commands and honest results.
+- Do not claim success without actual command output/device validation.
+- Preserve unrelated files and never overwrite user data.
