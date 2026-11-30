@@ -1,5 +1,7 @@
 # Horizon PvP+ native prototype
 
+**Current revision: v0.1.1 — Touch Access**
+
 This is the first native trait-mod prototype for the unified Horizon PvP+ client.
 
 ## Target compatibility
@@ -7,6 +9,10 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Pinned commit: `f1a105d2745a866fe287a8159738c0a20421f772`
 - Native standalone-screen hook API: 111
 - Mod id: `horizon_pvp_plus`
+
+## Revision v0.1.1 — Touch Access
+- Bumped native bundle, mixin and crate versions to `0.1.1`; the Mods list title identifies this revision.
+- Includes the touch-launch settings action.
 
 ## Implemented in source (device verification still required)
 - Native mod-owned screen with original dark glass-style panel, category navigation, module catalog and inactive-state detail pane.
