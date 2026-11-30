@@ -197,11 +197,25 @@ impl Hooks for HorizonPvpPlus {
             return;
         }
         let corner = Self::setting(host, "hud_corner", "Bottom Left");
-        let mouse = if Self::setting_enabled(host, "show_mouse_buttons") { "ON" } else { "OFF" };
-        let cps = if Self::setting_enabled(host, "show_cps") { "ON" } else { "OFF" };
-        let keys = if Self::setting_enabled(host, "show_keystrokes") { "ON" } else { "OFF" };
+        let mouse = if Self::setting_enabled(host, "show_mouse_buttons") {
+            "ON"
+        } else {
+            "OFF"
+        };
+        let cps = if Self::setting_enabled(host, "show_cps") {
+            "ON"
+        } else {
+            "OFF"
+        };
+        let keys = if Self::setting_enabled(host, "show_keystrokes") {
+            "ON"
+        } else {
+            "OFF"
+        };
         event.buttons.push(format!("Corner: {corner}"));
-        event.buttons.push(format!("Show LMB / RMB buttons: {mouse}"));
+        event
+            .buttons
+            .push(format!("Show LMB / RMB buttons: {mouse}"));
         event.buttons.push(format!("Show CPS counter: {cps}"));
         event.buttons.push(format!("Show Keystrokes HUD: {keys}"));
     }
