@@ -9,8 +9,8 @@ use std::{
 
 use horizon_client::mod_api::{
     CommandEvent, CommandsEvent, Corner, Flow, FrameEvent, Hooks, Host, HudEvent, KeyEvent,
-    NativeMod, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent,
-    SettingsClickEvent, SettingsEvent, ScreenMouseButtonReleasedPreEvent,
+    NativeMod, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent,
+    ScreenMouseButtonReleasedPreEvent, ScreenRenderPostEvent, SettingsClickEvent, SettingsEvent,
 };
 
 const MOD_ID: &str = "horizon_pvp_plus";
@@ -90,8 +90,10 @@ impl HorizonPvpPlus {
             MENU_OFFSET_X.lock().map(|v| *v).unwrap_or(0.0),
             MENU_OFFSET_Y.lock().map(|v| *v).unwrap_or(0.0),
         );
-        let left = (rect[0] + (width - panel_w) * 0.5 + offset_x).clamp(rect[0], rect[0] + width - panel_w);
-        let top = (rect[1] + (height - panel_h) * 0.5 + offset_y).clamp(rect[1], rect[1] + height - panel_h);
+        let left = (rect[0] + (width - panel_w) * 0.5 + offset_x)
+            .clamp(rect[0], rect[0] + width - panel_w);
+        let top = (rect[1] + (height - panel_h) * 0.5 + offset_y)
+            .clamp(rect[1], rect[1] + height - panel_h);
 
         // Backdrop and main glass surface.
         host.fill(event.batch, [rect[0], rect[1], width, height], 0x66060916);
@@ -443,9 +445,39 @@ impl HorizonPvpPlus {
                 pulse,
                 performance_mode,
             );
-            self.draw_key(host, event.batch, "SPACE", x + 7.0, y + 70.0, 62.0, KEY_SPACE.load(Ordering::Relaxed), pulse, performance_mode);
-            self.draw_key(host, event.batch, "SHIFT", x + 72.0, y + 70.0, 34.0, KEY_SHIFT.load(Ordering::Relaxed), pulse, performance_mode);
-            self.draw_key(host, event.batch, "CTRL", x + 72.0, y + 46.0, 34.0, KEY_CTRL.load(Ordering::Relaxed), pulse, performance_mode);
+            self.draw_key(
+                host,
+                event.batch,
+                "SPACE",
+                x + 7.0,
+                y + 70.0,
+                62.0,
+                KEY_SPACE.load(Ordering::Relaxed),
+                pulse,
+                performance_mode,
+            );
+            self.draw_key(
+                host,
+                event.batch,
+                "SHIFT",
+                x + 72.0,
+                y + 70.0,
+                34.0,
+                KEY_SHIFT.load(Ordering::Relaxed),
+                pulse,
+                performance_mode,
+            );
+            self.draw_key(
+                host,
+                event.batch,
+                "CTRL",
+                x + 72.0,
+                y + 46.0,
+                34.0,
+                KEY_CTRL.load(Ordering::Relaxed),
+                pulse,
+                performance_mode,
+            );
         }
         if Self::setting(host, "show_fps", "false") == "true" {
             let (fx, fy) = Self::hud_place(event, position, 76.0, 25.0);
@@ -473,12 +505,33 @@ impl HorizonPvpPlus {
             }
             let lmb_down = LMB_DOWN.load(Ordering::Relaxed);
             let rmb_down = RMB_DOWN.load(Ordering::Relaxed);
-            let lmb_text = if Self::setting_enabled(host, "show_cps") { format!("LMB {}", LMB_CPS.load(Ordering::Relaxed)) } else { "LMB".to_owned() };
-            let rmb_text = if Self::setting_enabled(host, "show_cps") { format!("RMB {}", RMB_CPS.load(Ordering::Relaxed)) } else { "RMB".to_owned() };
-            let tile = |batch: &mut horizon_client::mod_api::HudBatch, label: &str, x: f32, active: bool| {
-                host.fill(batch, [x, cy + 2.0, 54.0, 22.0], if active { 0xE8AFA0FF } else { 0x665D668A });
-                host.fill(batch, [x + 1.0, cy + 3.0, 52.0, 20.0], if active { 0xB34D3C9C } else { 0x56343A58 });
-                if active && !performance_mode { host.fill(batch, [x + 1.0, cy + 3.0, 52.0, 2.0], 0x887F70D8); }
+            let lmb_text = if Self::setting_enabled(host, "show_cps") {
+                format!("LMB {}", LMB_CPS.load(Ordering::Relaxed))
+            } else {
+                "LMB".to_owned()
+            };
+            let rmb_text = if Self::setting_enabled(host, "show_cps") {
+                format!("RMB {}", RMB_CPS.load(Ordering::Relaxed))
+            } else {
+                "RMB".to_owned()
+            };
+            let tile = |batch: &mut horizon_client::mod_api::HudBatch,
+                        label: &str,
+                        x: f32,
+                        active: bool| {
+                host.fill(
+                    batch,
+                    [x, cy + 2.0, 54.0, 22.0],
+                    if active { 0xE8AFA0FF } else { 0x665D668A },
+                );
+                host.fill(
+                    batch,
+                    [x + 1.0, cy + 3.0, 52.0, 20.0],
+                    if active { 0xB34D3C9C } else { 0x56343A58 },
+                );
+                if active && !performance_mode {
+                    host.fill(batch, [x + 1.0, cy + 3.0, 52.0, 2.0], 0x887F70D8);
+                }
                 host.text(batch, label, [x + 5.0, cy + 9.0], 0xFFEAF0FF, true);
             };
             tile(event.batch, &lmb_text, cx + 2.0, lmb_down);
@@ -493,7 +546,11 @@ impl Hooks for HorizonPvpPlus {
             id: MOD_ID.to_owned(),
             title: "Horizon PvP+ v0.1.2 — Layout & Controls".to_owned(),
             description: "A touch-friendly PvP HUD and client utility suite".to_owned(),
-            keys: vec![["open_menu".to_owned(), "key.keyboard.right.control".to_owned(), "Open Horizon PvP+ Menu".to_owned()]],
+            keys: vec![[
+                "open_menu".to_owned(),
+                "key.keyboard.right.control".to_owned(),
+                "Open Horizon PvP+ Menu".to_owned(),
+            ]],
         });
     }
 
@@ -523,7 +580,9 @@ impl Hooks for HorizonPvpPlus {
             "OFF"
         };
         event.buttons.push("Open Horizon PvP+ Menu".to_owned());
-        event.buttons.push(format!("HUD Position: {position} (Top Center / Top Left / Top Right)"));
+        event.buttons.push(format!(
+            "HUD Position: {position} (Top Center / Top Left / Top Right)"
+        ));
         event
             .buttons
             .push(format!("Show LMB / RMB buttons: {mouse}"));
@@ -629,8 +688,11 @@ impl Hooks for HorizonPvpPlus {
         let pressed = event.pressed;
         let open_key = host.mod_key(MOD_ID, "open_menu", "key.keyboard.right.control");
         if event.key == open_key && pressed {
-            if host.mod_screen() == Some(MOD_ID) { host.mod_screen_close(MOD_ID); }
-            else { let _ = host.mod_screen_open(MOD_ID); }
+            if host.mod_screen() == Some(MOD_ID) {
+                host.mod_screen_close(MOD_ID);
+            } else {
+                let _ = host.mod_screen_open(MOD_ID);
+            }
             return;
         }
         match event.key {
@@ -639,8 +701,12 @@ impl Hooks for HorizonPvpPlus {
             "key.keyboard.s" => KEY_S.store(pressed, Ordering::Relaxed),
             "key.keyboard.d" => KEY_D.store(pressed, Ordering::Relaxed),
             "key.keyboard.space" => KEY_SPACE.store(pressed, Ordering::Relaxed),
-            "key.keyboard.left.shift" | "key.keyboard.right.shift" => KEY_SHIFT.store(pressed, Ordering::Relaxed),
-            "key.keyboard.left.control" | "key.keyboard.right.control" => KEY_CTRL.store(pressed, Ordering::Relaxed),
+            "key.keyboard.left.shift" | "key.keyboard.right.shift" => {
+                KEY_SHIFT.store(pressed, Ordering::Relaxed);
+            }
+            "key.keyboard.left.control" | "key.keyboard.right.control" => {
+                KEY_CTRL.store(pressed, Ordering::Relaxed);
+            }
             "key.mouse.left" => {
                 LMB_DOWN.store(pressed, Ordering::Relaxed);
                 if pressed {
@@ -698,12 +764,22 @@ impl Hooks for HorizonPvpPlus {
         }
     }
 
-    fn screen_mouse_button_released_pre(&self, host: &dyn Host, event: &mut ScreenMouseButtonReleasedPreEvent<'_>) -> Flow {
-        if host.mod_screen() != Some(MOD_ID) || event.button != 0 { return Flow::Continue; }
+    fn screen_mouse_button_released_pre(
+        &self,
+        host: &dyn Host,
+        event: &mut ScreenMouseButtonReleasedPreEvent<'_>,
+    ) -> Flow {
+        if host.mod_screen() != Some(MOD_ID) || event.button != 0 {
+            return Flow::Continue;
+        }
         if let Ok(mut drag) = DRAG_START.lock() {
             if let Some([start_x, start_y, offset_x, offset_y]) = drag.take() {
-                if let Ok(mut x) = MENU_OFFSET_X.lock() { *x = offset_x + event.screen.mouse[0] - start_x; }
-                if let Ok(mut y) = MENU_OFFSET_Y.lock() { *y = offset_y + event.screen.mouse[1] - start_y; }
+                if let Ok(mut x) = MENU_OFFSET_X.lock() {
+                    *x = offset_x + event.screen.mouse[0] - start_x;
+                }
+                if let Ok(mut y) = MENU_OFFSET_Y.lock() {
+                    *y = offset_y + event.screen.mouse[1] - start_y;
+                }
                 return Flow::Cancel;
             }
         }
@@ -739,8 +815,14 @@ impl Hooks for HorizonPvpPlus {
         let list_w = if panel_w < 500.0 { 125.0 } else { 226.0 };
         let body_y = top + 60.0;
 
-        if mouse_x >= left + 12.0 && mouse_x <= left + panel_w - 48.0 && mouse_y >= top + 4.0 && mouse_y <= top + 44.0 {
-            if let Ok(mut drag) = DRAG_START.lock() { *drag = Some([mouse_x, mouse_y, offset_x, offset_y]); }
+        if mouse_x >= left + 12.0
+            && mouse_x <= left + panel_w - 48.0
+            && mouse_y >= top + 4.0
+            && mouse_y <= top + 44.0
+        {
+            if let Ok(mut drag) = DRAG_START.lock() {
+                *drag = Some([mouse_x, mouse_y, offset_x, offset_y]);
+            }
             return Flow::Cancel;
         }
 
