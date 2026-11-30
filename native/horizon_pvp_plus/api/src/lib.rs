@@ -736,7 +736,7 @@ impl Hooks for HorizonPvpPlus {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_right_ctrl_press, CATEGORIES, MODULES};
+    use super::{CATEGORIES, MODULES, is_right_ctrl_press};
 
     #[test]
     fn right_control_toggle_requires_exact_key_and_key_down() {
@@ -745,7 +745,6 @@ mod tests {
         assert!(!is_right_ctrl_press("key.keyboard.left.control", true));
         assert!(!is_right_ctrl_press("key.keyboard.right.alt", true));
     }
-
 
     #[test]
     fn catalog_entries_have_valid_categories_and_labels() {
