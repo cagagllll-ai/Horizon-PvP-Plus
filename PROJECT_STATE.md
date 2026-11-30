@@ -31,8 +31,11 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - [x] Base native screen prototype passed `cargo check` at commit `d782ad38ba623fb194b4922542fa705cdcbe2e6c`.
 - [ ] Re-run CI for subsequent command-registration, close-control and expanded-catalog changes.
 - [ ] Test on device: opening, drawing, taps, scroll, keyboard/IME and Escape.
-- [ ] Add CI for the actual native bundle build and `.hnmod` archive validation.
-- [ ] Confirm the installed Android launcher exposes the documented native GitHub install/build route.
+- [x] Add `horizon-native.json` with the exact Horizon, Minecraft and Android build-service horizon-mixins pins.
+- [x] Add a source `.hnmod` packager and a GitHub Actions workflow that uploads the archive as a downloadable artifact.
+- [ ] Verify the package workflow actually runs and inspect its artifact; a source archive is not the compiled Android game library.
+- [x] Confirm the pinned official Android source documents Import/Open `.hnmod` → Compile → HTTPS build service → SHA-256-verified library → next-start swap, without replacing the APK.
+- [ ] Verify the installed app UI presents the Compile action after import.
 - [ ] Replace placeholder UI with real supported modules and settings persistence.
 
 ## Product scope
