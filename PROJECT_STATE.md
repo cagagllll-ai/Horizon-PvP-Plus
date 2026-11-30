@@ -1,41 +1,42 @@
 # Horizon PvP+ — Project State
 
-## Product direction
-Horizon PvP+ is a unified, modular client-side enhancement suite for Horizon Android, combining compatible visual and quality-of-life modules under one original interface. The uploaded Glasswurst image is a visual design reference only; do not copy its name, logo, branding, assets or cheat functionality.
+## Product
+A unified, modular client-side enhancement suite for Horizon Android. The uploaded Glasswurst screenshot is a visual reference only; use original Horizon PvP+ branding and do not copy its assets or cheat functionality.
 
-See `CLIENT_DESIGN.md` for the design system, categories, scope exclusions and delivery phases.
+Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 
-## Verified target
-- User-reported Horizon Android version: `1.0.1-dev.119`.
-- Reported build ID / source commit: `f1a105d2745a866fe287a8159738c0a20421f772`.
+## Target
+- User-reported app: Horizon Android `1.0.1-dev.119`.
+- Reported source commit: `f1a105d2745a866fe287a8159738c0a20421f772`.
 - Upstream: `GoyDevv/Horizon-Android`.
-- Project repository: `cagagllll-ai/Horizon-PvP-Plus`, branch `main`.
+- Project repo: `cagagllll-ai/Horizon-PvP-Plus`, branch `main`.
 
-## Architecture findings
-- Horizon has distinct content-mod, Rust/WebAssembly SDK mod, and native mixin systems. They are not interchangeable.
-- The SDK crate documents Rust `cdylib` mods compiled to `wasm32-unknown-unknown` and packaged with `cargo horizon-mod build`.
-- Official FPS overlay and Keystrokes examples exist in the target source and are useful references.
-- A unified client shell should use the supported SDK where possible. Native mixins require specific source evidence and should not be the default.
-- See `docs/COMPATIBILITY_AUDIT.md`.
+## Corrected architecture
+- **Use native mods**: current code mods are native mixin bundles (`.hnmod`, or combined native/content `.hmod` on supported launchers), built into the game by Horizon's launcher.
+- The old Rust/WebAssembly `horizon-mod-sdk` and official FPS/Keystrokes examples remain in the source tree, but `docs/api/mod-files.md` labels `mod.wasm` legacy and says it no longer runs. Do not base a new client on it.
+- Native mod bundles require explicit trust and are always on in the built game.
+- See `docs/COMPATIBILITY_AUDIT.md` for source evidence and `docs/GUI_FEASIBILITY.md` for the menu proof required.
 
-## Fair-play scope
-Visual, HUD, accessibility, performance diagnostics and legitimate quality-of-life features only. No aim assist, automated attacks/clicking, reach modification, trigger bots, packet manipulation or anti-cheat bypasses.
+## Product scope
+Visual/HUD, accessibility, performance diagnostics and legitimate QoL. No aim assist, automated attacks/clicking, reach modification, trigger bots, packet manipulation or anti-cheat bypasses.
 
-## Development rules
-1. Pin API research to the target commit until compatibility is rechecked.
-2. Never invent hooks, manifest fields, APIs or build commands.
-3. Do not copy Java Fabric/Forge JARs or assume Sodium can be loaded.
-4. Do not copy third-party client branding/assets; check licenses before reusing code/assets.
-5. Mark unsupported or unimplemented modules as planned rather than functional.
-6. No feature is complete until it compiles and is tested on the user's actual Horizon build.
-7. Preserve existing user data and unrelated repository content.
+## Engineering rules
+1. Pin all work to the target commit until compatibility is rechecked.
+2. Never invent hook contracts, helpers, manifest fields or build commands.
+3. Never assume a block-container screen hook is a standalone client menu.
+4. Do not use the legacy WASM API as a production path.
+5. Do not patch or redistribute the Horizon APK.
+6. Native code requires explicit user trust; do not imply consent.
+7. Mark unimplemented features as planned; no feature is done before build and device testing.
+8. Preserve unrelated repository files.
 
-## Current milestones
+## Milestones
 - [x] Repository write access verified.
-- [x] Target Horizon source commit identified.
-- [x] Mod-system compatibility audit written.
-- [x] Unified-client product/design direction documented.
-- [ ] Inspect target SDK UI/render/input capabilities and official module examples in detail.
-- [ ] Implement a responsive client-shell prototype.
-- [ ] Implement first supported functional HUD modules.
+- [x] Target source commit identified.
+- [x] Unified-client design documented.
+- [x] Corrected mod-system audit.
+- [ ] Prove native build/install workflow on the target launcher.
+- [ ] Prove standalone settings screen lifecycle and touch/input routing.
+- [ ] Implement client shell and module registry.
+- [ ] Add functional HUD modules.
 - [ ] Build and test on device.
