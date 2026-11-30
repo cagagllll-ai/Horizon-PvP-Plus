@@ -114,7 +114,7 @@ impl HorizonPvpPlus {
                 0xFFD8D2FF,
                 true,
             );
-    
+
             let key_w = 22.0;
             let gap = 3.0;
             let start_x = x + 20.0;
