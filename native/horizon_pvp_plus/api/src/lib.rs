@@ -2,6 +2,7 @@ use std::{
     collections::VecDeque,
     sync::{
         Mutex,
+        OnceLock,
         atomic::{AtomicBool, AtomicUsize, Ordering},
     },
     time::Instant,
@@ -29,6 +30,9 @@ static KEY_SPACE: AtomicBool = AtomicBool::new(false);
 static CLICKS: Mutex<VecDeque<(Instant, bool)>> = Mutex::new(VecDeque::new());
 static LMB_CPS: AtomicUsize = AtomicUsize::new(0);
 static RMB_CPS: AtomicUsize = AtomicUsize::new(0);
+static HUD_ANIMATION_START: OnceLock<Instant> = OnceLock::new();
+static LMB_DOWN: AtomicBool = AtomicBool::new(false);
+static RMB_DOWN: AtomicBool = AtomicBool::new(false);
 
 const CATEGORIES: [&str; 7] = [
     "Combat", "Movement", "Player", "Render", "World", "Misc", "Client",
@@ -86,17 +90,34 @@ impl HorizonPvpPlus {
         y: f32,
         width: f32,
         active: bool,
+        pulse: f32,
     ) {
-        let fill = if active { 0xFF745BFF } else { 0xFF252A43 };
-        let edge = if active { 0xFFB8A9FF } else { 0xFF424966 };
+        // Layered translucent fills create a glass tile; the glow breathes slowly
+        // and brightens only while the key is held.
+        if active {
+            let alpha = (34.0 + pulse * 42.0) as u32;
+            let glow = (alpha << 24) | 0x007F68FF;
+            let halo = (((alpha / 2) << 24) | 0x00A58BFF) as u32;
+            host.fill(batch, [x - 2.0, y - 2.0, width + 4.0, 23.0], halo);
+            host.fill(batch, [x - 1.0, y - 1.0, width + 2.0, 21.0], glow);
+        }
+
+        let edge = if active { 0xBCAFA0FF } else { 0x665D668A };
+        let glass = if active { 0xA34D3C9C } else { 0x56343A58 };
         host.fill(batch, [x, y, width, 19.0], edge);
-        host.fill(batch, [x + 1.0, y + 1.0, width - 2.0, 17.0], fill);
+        host.fill(batch, [x + 1.0, y + 1.0, width - 2.0, 17.0], glass);
+        // A fine top reflection gives the tile a frosted-glass highlight.
+        host.fill(
+            batch,
+            [x + 2.0, y + 2.0, width - 4.0, 1.0],
+            if active { 0xA9E9DFFF } else { 0x4DFFFFFF },
+        );
         let text_width = label.len() as f32 * 5.0;
         host.text(
             batch,
             label,
             [x + (width - text_width).max(0.0) * 0.5, y + 5.0],
-            0xFFFFFFFF,
+            if active { 0xFFFFFFFF } else { 0xDDE8F5FF },
             true,
         );
     }
@@ -104,10 +125,16 @@ impl HorizonPvpPlus {
     fn draw_hud(&self, host: &dyn Host, event: &mut HudEvent<'_>) {
         // Keep the overlay unobtrusive and let Horizon stack it around other HUD panels.
         let corner = Self::hud_corner(host);
+        let started = HUD_ANIMATION_START.get_or_init(Instant::now);
+        let phase = started.elapsed().as_secs_f32() * std::f32::consts::TAU / 3.2;
+        let pulse = (phase.sin() + 1.0) * 0.5;
         if Self::setting_enabled(host, "show_keystrokes") {
             let (x, y) = event.corners.place(corner, 112.0, 91.0);
-            host.fill(event.batch, [x, y, 112.0, 91.0], 0xC9101425);
-            host.fill(event.batch, [x, y, 112.0, 2.0], 0xFF8A70FF);
+            // Translucent glass panel with a quiet violet edge and soft top reflection.
+            host.fill(event.batch, [x - 1.0, y - 1.0, 114.0, 93.0], 0x665F57A8);
+            host.fill(event.batch, [x, y, 112.0, 91.0], 0x68101828);
+            host.fill(event.batch, [x + 1.0, y + 1.0, 110.0, 1.0], 0x38FFFFFF);
+            host.fill(event.batch, [x, y, 112.0, 1.0], 0x887F70D8);
             host.text(
                 event.batch,
                 "HORIZON  /  INPUT",
@@ -128,6 +155,7 @@ impl HorizonPvpPlus {
                 top_y,
                 key_w,
                 KEY_W.load(Ordering::Relaxed),
+                pulse,
             );
             self.draw_key(
                 host,
@@ -137,6 +165,7 @@ impl HorizonPvpPlus {
                 top_y + key_w,
                 key_w,
                 KEY_A.load(Ordering::Relaxed),
+                pulse,
             );
             self.draw_key(
                 host,
@@ -146,6 +175,7 @@ impl HorizonPvpPlus {
                 top_y + key_w,
                 key_w,
                 KEY_S.load(Ordering::Relaxed),
+                pulse,
             );
             self.draw_key(
                 host,
@@ -155,6 +185,7 @@ impl HorizonPvpPlus {
                 top_y + key_w,
                 key_w,
                 KEY_D.load(Ordering::Relaxed),
+                pulse,
             );
             self.draw_key(
                 host,
@@ -164,12 +195,15 @@ impl HorizonPvpPlus {
                 y + 70.0,
                 98.0,
                 KEY_SPACE.load(Ordering::Relaxed),
+                pulse,
             );
         }
         if Self::setting_enabled(host, "show_mouse_buttons") {
             let (cx, cy) = event.corners.place(corner, 116.0, 27.0);
-            host.fill(event.batch, [cx, cy, 116.0, 27.0], 0xC9101425);
-            host.fill(event.batch, [cx, cy, 2.0, 27.0], 0xFF36D9C5);
+            host.fill(event.batch, [cx - 1.0, cy - 1.0, 118.0, 29.0], 0x665F57A8);
+            host.fill(event.batch, [cx, cy, 116.0, 27.0], 0x68101828);
+            host.fill(event.batch, [cx + 1.0, cy + 1.0, 114.0, 1.0], 0x38FFFFFF);
+            host.fill(event.batch, [cx, cy, 2.0, 27.0], 0x887F70D8);
             let lmb = LMB_CPS.load(Ordering::Relaxed);
             let rmb = RMB_CPS.load(Ordering::Relaxed);
             let label = if Self::setting_enabled(host, "show_cps") {
@@ -177,7 +211,15 @@ impl HorizonPvpPlus {
             } else {
                 "LMB  |  RMB".to_owned()
             };
-            host.text(event.batch, &label, [cx + 7.0, cy + 9.0], 0xFFE4E9FF, true);
+            let click_glow = if LMB_DOWN.load(Ordering::Relaxed) || RMB_DOWN.load(Ordering::Relaxed) {
+                0x887F70D8
+            } else {
+                0x00FFFFFF
+            };
+            if click_glow != 0 {
+                host.fill(event.batch, [cx, cy, 116.0, 1.0], click_glow);
+            }
+            host.text(event.batch, &label, [cx + 7.0, cy + 9.0], 0xFFEAF0FFFF, true);
         }
     }
 }
@@ -299,14 +341,20 @@ impl Hooks for HorizonPvpPlus {
                     }
                 }
             }
-            "key.mouse.left" if pressed => {
-                if let Ok(mut clicks) = CLICKS.lock() {
-                    clicks.push_back((Instant::now(), true));
+            "key.mouse.left" => {
+                LMB_DOWN.store(pressed, Ordering::Relaxed);
+                if pressed {
+                    if let Ok(mut clicks) = CLICKS.lock() {
+                        clicks.push_back((Instant::now(), true));
+                    }
                 }
             }
-            "key.mouse.right" if pressed => {
-                if let Ok(mut clicks) = CLICKS.lock() {
-                    clicks.push_back((Instant::now(), false));
+            "key.mouse.right" => {
+                RMB_DOWN.store(pressed, Ordering::Relaxed);
+                if pressed {
+                    if let Ok(mut clicks) = CLICKS.lock() {
+                        clicks.push_back((Instant::now(), false));
+                    }
                 }
             }
             _ => {}
