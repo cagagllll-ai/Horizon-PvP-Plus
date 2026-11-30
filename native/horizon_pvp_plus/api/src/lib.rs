@@ -60,7 +60,8 @@ struct HorizonPvpPlus;
 
 impl HorizonPvpPlus {
     fn setting(host: &dyn Host, key: &str, default: &str) -> String {
-        host.setting(MOD_ID, key).unwrap_or_else(|| default.to_owned())
+        host.setting(MOD_ID, key)
+            .unwrap_or_else(|| default.to_owned())
     }
 
     fn setting_enabled(host: &dyn Host, key: &str) -> bool {
