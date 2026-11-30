@@ -485,7 +485,7 @@ impl Hooks for HorizonPvpPlus {
     fn mods(&self, _host: &mut dyn Host, event: &mut horizon_client::mod_api::ModsEvent<'_>) {
         event.mods.push(NativeMod {
             id: MOD_ID.to_owned(),
-            title: "Horizon PvP Plus 0.1.0".to_owned(),
+            title: "Horizon PvP+ v0.1.1 — Touch Access".to_owned(),
             description: "A touch-friendly PvP HUD and client utility suite".to_owned(),
             keys: vec![],
         });
