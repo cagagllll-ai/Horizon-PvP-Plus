@@ -1,8 +1,15 @@
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::{
+    collections::VecDeque,
+    sync::{
+        atomic::{AtomicBool, AtomicUsize, Ordering},
+        Mutex,
+    },
+    time::Instant,
+};
 
 use horizon_client::mod_api::{
-    CommandEvent, CommandsEvent, Flow, FrameEvent, Hooks, Host, ScreenKeyPressedPreEvent,
-    ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent,
+    CommandEvent, CommandsEvent, Corner, Flow, FrameEvent, Hooks, Host, HudEvent, KeyEvent,
+    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent,
 };
 
 const MOD_ID: &str = "horizon_pvp_plus";
@@ -10,6 +17,20 @@ const MOD_ID: &str = "horizon_pvp_plus";
 static CATEGORY: AtomicUsize = AtomicUsize::new(0);
 static SELECTED_MODULE: AtomicUsize = AtomicUsize::new(0);
 static CLOSE_REQUESTED: AtomicBool = AtomicBool::new(false);
+
+// Keystrokes HUD state is driven by Horizon's real local input events.
+static KEY_W: AtomicBool = AtomicBool::new(false);
+static KEY_A: AtomicBool = AtomicBool::new(false);
+static KEY_S: AtomicBool = AtomicBool::new(false);
+static KEY_D: AtomicBool = AtomicBool::new(false);
+static KEY_SPACE: AtomicBool = AtomicBool::new(false);
+static KEY_SHIFT: AtomicBool = AtomicBool::new(false);
+static KEY_CTRL: AtomicBool = AtomicBool::new(false);
+
+// Click timestamps are pruned every frame to calculate a rolling one-second CPS.
+static CLICKS: Mutex<VecDeque<(Instant, bool)>> = Mutex::new(VecDeque::new());
+static LMB_CPS: AtomicUsize = AtomicUsize::new(0);
+static RMB_CPS: AtomicUsize = AtomicUsize::new(0);
 
 const CATEGORIES: [&str; 7] = [
     "Combat", "Movement", "Player", "Render", "World", "Misc", "Client",
@@ -40,205 +61,104 @@ pub fn hooks() -> Box<dyn Hooks> {
 struct HorizonPvpPlus;
 
 impl HorizonPvpPlus {
-    fn draw(&self, host: &dyn Host, event: &mut ScreenRenderPostEvent<'_>) {
-        if host.mod_screen() != Some(MOD_ID) {
-            return;
-        }
-
-        // NativeScreenView.rect is the open screen's GUI rectangle.
-        // Layout values are GUI pixels and will be tuned after device testing.
-        let rect = event.screen.rect;
-        let width = rect[2].max(1.0);
-        let height = rect[3].max(1.0);
-        let panel_w = (width - 32.0).min(820.0).max(1.0);
-        let panel_h = (height - 32.0).min(500.0).max(1.0);
-        let left = rect[0] + (width - panel_w) * 0.5;
-        let top = rect[1] + (height - panel_h) * 0.5;
-
-        // Backdrop and main glass surface.
-        host.fill(event.batch, [rect[0], rect[1], width, height], 0x66060916);
-        host.fill(event.batch, [left, top, panel_w, panel_h], 0xE61A1C32);
-        host.fill(event.batch, [left, top, panel_w, 48.0], 0xF0262946);
-        host.fill(event.batch, [left, top + 46.0, panel_w, 2.0], 0xFF7968FF);
-
+    fn draw_key(
+        &self,
+        host: &dyn Host,
+        batch: &mut horizon_client::mod_api::HudBatch,
+        label: &str,
+        x: f32,
+        y: f32,
+        width: f32,
+        active: bool,
+    ) {
+        let fill = if active { 0xFF745BFF } else { 0xFF252A43 };
+        let edge = if active { 0xFFB8A9FF } else { 0xFF424966 };
+        host.fill(batch, [x, y, width, 19.0], edge);
+        host.fill(batch, [x + 1.0, y + 1.0, width - 2.0, 17.0], fill);
+        let text_width = label.len() as f32 * 5.0;
         host.text(
-            event.batch,
-            "HORIZON PvP+",
-            [left + 18.0, top + 15.0],
+            batch,
+            label,
+            [x + (width - text_width).max(0.0) * 0.5, y + 5.0],
             0xFFFFFFFF,
             true,
         );
+    }
+
+    fn draw_hud(&self, host: &dyn Host, event: &mut HudEvent<'_>) {
+        // Keep the overlay unobtrusive and let Horizon stack it around other HUD panels.
+        let (x, y) = event.corners.place(Corner::BottomRight, 112.0, 91.0);
+        host.fill(event.batch, [x, y, 112.0, 91.0], 0xC9101425);
+        host.fill(event.batch, [x, y, 112.0, 2.0], 0xFF8A70FF);
+        host.text(event.batch, "HORIZON  /  INPUT", [x + 7.0, y + 6.0], 0xFFD8D2FF, true);
+
+        let key_w = 22.0;
+        let gap = 3.0;
+        let start_x = x + 20.0;
+        let top_y = y + 21.0;
+        self.draw_key(
+            host,
+            event.batch,
+            "W",
+            start_x + key_w + gap,
+            top_y,
+            key_w,
+            KEY_W.load(Ordering::Relaxed),
+        );
+        self.draw_key(
+            host,
+            event.batch,
+            "A",
+            start_x,
+            top_y + key_w,
+            key_w,
+            KEY_A.load(Ordering::Relaxed),
+        );
+        self.draw_key(
+            host,
+            event.batch,
+            "S",
+            start_x + key_w + gap,
+            top_y + key_w,
+            key_w,
+            KEY_S.load(Ordering::Relaxed),
+        );
+        self.draw_key(
+            host,
+            event.batch,
+            "D",
+            start_x + (key_w + gap) * 2.0,
+            top_y + key_w,
+            key_w,
+            KEY_D.load(Ordering::Relaxed),
+        );
+        self.draw_key(
+            host,
+            event.batch,
+            "SPACE",
+            x + 7.0,
+            y + 70.0,
+            98.0,
+            KEY_SPACE.load(Ordering::Relaxed),
+        );
+
+        // Shift/Ctrl are shown as compact state chips beneath the WASD cluster.
+        let shift = if KEY_SHIFT.load(Ordering::Relaxed) { "SHIFT +" } else { "SHIFT" };
+        let ctrl = if KEY_CTRL.load(Ordering::Relaxed) { "CTRL +" } else { "CTRL" };
+        host.text(event.batch, shift, [x + 8.0, y + 55.0], 0xFFBFC7E8, true);
+        host.text(event.batch, ctrl, [x + 64.0, y + 55.0], 0xFFBFC7E8, true);
+
+        let (cx, cy) = event.corners.place(Corner::BottomLeft, 116.0, 27.0);
+        host.fill(event.batch, [cx, cy, 116.0, 27.0], 0xC9101425);
+        host.fill(event.batch, [cx, cy, 2.0, 27.0], 0xFF36D9C5);
+        let lmb = LMB_CPS.load(Ordering::Relaxed);
+        let rmb = RMB_CPS.load(Ordering::Relaxed);
         host.text(
             event.batch,
-            "ONE CLIENT. YOUR MODULES.",
-            [left + 180.0, top + 18.0],
-            0xFFB8C5F5,
-            false,
-        );
-        host.fill(
-            event.batch,
-            [left + panel_w - 38.0, top + 10.0, 28.0, 28.0],
-            0x664A4E70,
-        );
-        host.text(
-            event.batch,
-            "X",
-            [left + panel_w - 29.0, top + 17.0],
-            0xFFFFFFFF,
+            &format!("LMB  {lmb}  |  RMB  {rmb} CPS"),
+            [cx + 7.0, cy + 9.0],
+            0xFFE4E9FF,
             true,
-        );
-
-        let nav_w = if panel_w < 500.0 { 90.0 } else { 142.0 };
-        let list_w = if panel_w < 500.0 { 125.0 } else { 226.0 };
-        let body_y = top + 60.0;
-        let body_h = panel_h - 74.0;
-
-        host.fill(
-            event.batch,
-            [left + 10.0, body_y, nav_w, body_h],
-            0xAA101426,
-        );
-        host.fill(
-            event.batch,
-            [left + nav_w + 18.0, body_y, list_w, body_h],
-            0xAA111629,
-        );
-        host.fill(
-            event.batch,
-            [
-                left + nav_w + list_w + 28.0,
-                body_y,
-                (panel_w - nav_w - list_w - 46.0).max(1.0),
-                body_h,
-            ],
-            0xAA111629,
-        );
-
-        for (i, label) in CATEGORIES.iter().enumerate() {
-            let y = body_y + 12.0 + i as f32 * 34.0;
-            let active = CATEGORY.load(Ordering::Relaxed) == i;
-            if active {
-                host.fill(
-                    event.batch,
-                    [left + 16.0, y - 5.0, nav_w - 12.0, 28.0],
-                    0xFF6654D9,
-                );
-            }
-            host.text(
-                event.batch,
-                label,
-                [left + 28.0, y],
-                if active { 0xFFFFFFFF } else { 0xFFB8BCD0 },
-                false,
-            );
-        }
-
-        host.text(
-            event.batch,
-            "MODULES",
-            [left + nav_w + 30.0, body_y + 12.0],
-            0xFF9FA9CE,
-            false,
-        );
-        let category = CATEGORY.load(Ordering::Relaxed);
-        let mut row = 0usize;
-        for (index, (name, description, group)) in MODULES.iter().enumerate() {
-            if *group != category {
-                continue;
-            }
-            let y = body_y + 42.0 + row as f32 * 58.0;
-            let selected = SELECTED_MODULE.load(Ordering::Relaxed) == index;
-            if selected {
-                host.fill(
-                    event.batch,
-                    [left + nav_w + 24.0, y - 7.0, list_w - 12.0, 50.0],
-                    0xFF303454,
-                );
-            }
-            host.text(
-                event.batch,
-                name,
-                [left + nav_w + 34.0, y],
-                0xFFFFFFFF,
-                false,
-            );
-            host.text(
-                event.batch,
-                description,
-                [left + nav_w + 34.0, y + 19.0],
-                0xFF9EA7C1,
-                false,
-            );
-            row += 1;
-        }
-
-        let selected = SELECTED_MODULE.load(Ordering::Relaxed);
-        let settings_x = left + nav_w + list_w + 42.0;
-        if let Some((name, description, group)) = MODULES.get(selected).filter(|m| m.2 == category)
-        {
-            host.text(
-                event.batch,
-                name,
-                [settings_x, body_y + 18.0],
-                0xFFFFFFFF,
-                true,
-            );
-            host.text(
-                event.batch,
-                description,
-                [settings_x, body_y + 42.0],
-                0xFFB6BED6,
-                false,
-            );
-            host.text(
-                event.batch,
-                "MODULE STATUS",
-                [settings_x, body_y + 92.0],
-                0xFF9FA9CE,
-                false,
-            );
-            host.fill(
-                event.batch,
-                [settings_x, body_y + 112.0, 190.0, 32.0],
-                0xFF3C405A,
-            );
-            host.text(
-                event.batch,
-                "PLANNED — NOT ACTIVE",
-                [settings_x + 10.0, body_y + 122.0],
-                0xFFFFFFFF,
-                false,
-            );
-        } else {
-            host.text(
-                event.batch,
-                "More modules coming soon",
-                [settings_x, body_y + 24.0],
-                0xFFB6BED6,
-                true,
-            );
-            host.text(
-                event.batch,
-                "This category has no prototype entries yet.",
-                [settings_x, body_y + 48.0],
-                0xFF9EA7C1,
-                false,
-            );
-        }
-
-        host.text(
-            event.batch,
-            "Prototype screen: module actions are placeholders.",
-            [settings_x, top + panel_h - 38.0],
-            0xFF9EA7C1,
-            false,
-        );
-        host.text(
-            event.batch,
-            "Type /horizonpvp in chat to open. Tap X or press ESC to close.",
-            [left + 18.0, top + panel_h - 18.0],
-            0xFF9EA7C1,
-            false,
         );
     }
 }
@@ -247,6 +167,54 @@ impl Hooks for HorizonPvpPlus {
     fn frame(&self, host: &mut dyn Host, _event: &mut FrameEvent) {
         if CLOSE_REQUESTED.swap(false, Ordering::Relaxed) {
             host.mod_screen_close(MOD_ID);
+        }
+
+        let now = Instant::now();
+        if let Ok(mut clicks) = CLICKS.lock() {
+            clicks.retain(|(at, _)| now.duration_since(*at).as_secs_f32() < 1.0);
+            let left = clicks.iter().filter(|(_, left)| *left).count();
+            let right = clicks.len().saturating_sub(left);
+            LMB_CPS.store(left, Ordering::Relaxed);
+            RMB_CPS.store(right, Ordering::Relaxed);
+        }
+    }
+
+    fn hud(&self, host: &mut dyn Host, event: &mut HudEvent<'_>) {
+        self.draw_hud(host, event);
+    }
+
+    fn key(&self, host: &mut dyn Host, event: &mut KeyEvent<'_>) {
+        let pressed = event.pressed;
+        match event.key {
+            "key.keyboard.w" => KEY_W.store(pressed, Ordering::Relaxed),
+            "key.keyboard.a" => KEY_A.store(pressed, Ordering::Relaxed),
+            "key.keyboard.s" => KEY_S.store(pressed, Ordering::Relaxed),
+            "key.keyboard.d" => KEY_D.store(pressed, Ordering::Relaxed),
+            "key.keyboard.space" => KEY_SPACE.store(pressed, Ordering::Relaxed),
+            "key.keyboard.left.shift" | "key.keyboard.right.shift" => {
+                KEY_SHIFT.store(pressed, Ordering::Relaxed)
+            }
+            "key.keyboard.left.control" | "key.keyboard.right.control" => {
+                KEY_CTRL.store(pressed, Ordering::Relaxed)
+            }
+            "key.mouse.left" if pressed => {
+                if let Ok(mut clicks) = CLICKS.lock() {
+                    clicks.push_back((Instant::now(), true));
+                }
+            }
+            "key.mouse.right" if pressed => {
+                if let Ok(mut clicks) = CLICKS.lock() {
+                    clicks.push_back((Instant::now(), false));
+                }
+            }
+            "key.keyboard.right.control" if pressed => {
+                if host.mod_screen() == Some(MOD_ID) {
+                    host.mod_screen_close(MOD_ID);
+                } else {
+                    let _ = host.mod_screen_open(MOD_ID);
+                }
+            }
+            _ => {}
         }
     }
 
@@ -258,8 +226,11 @@ impl Hooks for HorizonPvpPlus {
 
     fn command(&self, host: &mut dyn Host, event: &mut CommandEvent<'_>) -> Flow {
         if event.command.trim() == "horizonpvp" {
-            let _ = host.mod_screen_open(MOD_ID);
-            Flow::Cancel
+            if host.mod_screen_open(MOD_ID) {
+                Flow::Cancel
+            } else {
+                Flow::Continue
+            }
         } else {
             Flow::Continue
         }
@@ -353,7 +324,6 @@ impl Hooks for HorizonPvpPlus {
             return Flow::Cancel;
         }
 
-        // The prototype intentionally consumes clicks over its own screen.
         Flow::Cancel
     }
 }
