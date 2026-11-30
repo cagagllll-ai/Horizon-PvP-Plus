@@ -48,10 +48,10 @@ impl HorizonPvpPlus {
         // NativeScreenView.rect is the open screen's GUI rectangle.
         // Layout values are GUI pixels and will be tuned after device testing.
         let rect = event.screen.rect;
-        let width = rect[2].max(360.0);
-        let height = rect[3].max(260.0);
-        let panel_w = (width - 32.0).min(820.0);
-        let panel_h = (height - 32.0).min(500.0);
+        let width = rect[2].max(1.0);
+        let height = rect[3].max(1.0);
+        let panel_w = (width - 32.0).min(820.0).max(1.0);
+        let panel_h = (height - 32.0).min(500.0).max(1.0);
         let left = rect[0] + (width - panel_w) * 0.5;
         let top = rect[1] + (height - panel_h) * 0.5;
 
@@ -88,8 +88,8 @@ impl HorizonPvpPlus {
             true,
         );
 
-        let nav_w = 142.0;
-        let list_w = 226.0;
+        let nav_w = if panel_w < 500.0 { 90.0 } else { 142.0 };
+        let list_w = if panel_w < 500.0 { 125.0 } else { 226.0 };
         let body_y = top + 60.0;
         let body_h = panel_h - 74.0;
 
@@ -108,7 +108,7 @@ impl HorizonPvpPlus {
             [
                 left + nav_w + list_w + 28.0,
                 body_y,
-                panel_w - nav_w - list_w - 46.0,
+                (panel_w - nav_w - list_w - 46.0).max(1.0),
                 body_h,
             ],
             0xAA111629,
@@ -285,10 +285,10 @@ impl Hooks for HorizonPvpPlus {
 
         let [mouse_x, mouse_y] = event.screen.mouse;
         let rect = event.screen.rect;
-        let width = rect[2].max(360.0);
-        let height = rect[3].max(260.0);
-        let panel_w = (width - 32.0).min(820.0);
-        let panel_h = (height - 32.0).min(500.0);
+        let width = rect[2].max(1.0);
+        let height = rect[3].max(1.0);
+        let panel_w = (width - 32.0).min(820.0).max(1.0);
+        let panel_h = (height - 32.0).min(500.0).max(1.0);
         let left = rect[0] + (width - panel_w) * 0.5;
         let top = rect[1] + (height - panel_h) * 0.5;
 
