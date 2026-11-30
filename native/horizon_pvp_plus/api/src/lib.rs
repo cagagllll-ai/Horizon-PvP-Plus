@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use horizon_client::mod_api::{
     CommandEvent, CommandsEvent, Flow, FrameEvent, Hooks, Host, ScreenMouseButtonPressedPreEvent,
-    ScreenRenderPostEvent,
+    ScreenKeyPressedPreEvent, ScreenRenderPostEvent,
 };
 
 const MOD_ID: &str = "horizon_pvp_plus";
@@ -235,7 +235,7 @@ impl HorizonPvpPlus {
         );
         host.text(
             event.batch,
-            "Type /horizonpvp in chat to open. ESC closes.",
+            "Type /horizonpvp in chat to open. Tap X or press ESC to close.",
             [left + 18.0, top + panel_h - 18.0],
             0xFF9EA7C1,
             false,
@@ -259,6 +259,19 @@ impl Hooks for HorizonPvpPlus {
     fn command(&self, host: &mut dyn Host, event: &mut CommandEvent<'_>) -> Flow {
         if event.command.trim() == "horizonpvp" {
             let _ = host.mod_screen_open(MOD_ID);
+            Flow::Cancel
+        } else {
+            Flow::Continue
+        }
+    }
+
+    fn screen_key_pressed_pre(
+        &self,
+        host: &dyn Host,
+        event: &mut ScreenKeyPressedPreEvent<'_>,
+    ) -> Flow {
+        if host.mod_screen() == Some(MOD_ID) && event.key == "key.keyboard.escape" {
+            CLOSE_REQUESTED.store(true, Ordering::Relaxed);
             Flow::Cancel
         } else {
             Flow::Continue
