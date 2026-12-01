@@ -1,7 +1,7 @@
 # Horizon PvP+ — Project State
 
 ## Current revision
-- **v0.1.4 · Revision 1 — Mobile UI & Input Polish**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
+- **v0.1.4 · Revision 2 — Mobile UI & Input Polish**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
 
 ## Product
 A unified, modular client-side enhancement suite for Horizon Android. Use original Horizon PvP+ branding; the supplied discontinued-client image is a design reference only.
@@ -41,8 +41,7 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Do not infer that a Mods row marked ACTIVE means the selected game instance is running the compiled native build.
 
 ## Revision history
-- `v0.1.4 Revision 1 — Mobile UI & Input Polish`: touch-sized Client Settings layout and matching hitboxes, pass-through for unhandled/non-left screen clicks, larger aligned W/A/S/D/SPACE/SHIFT/CTRL glass keycaps, coordinates and eight-way compass HUD modules, and corrected mobile settings overlap. Package workflow passed for earlier v0.1.4 source; the final API check after the last source edit is pending.
-- `v0.1.4 Revision 1 — Mobile UI & Input Polish`: touch-sized Client Settings layout, non-left/outside click passthrough, larger aligned glass keystrokes panel; source and package checks pending.
+- `v0.1.4 Revision 2 — Mobile UI & Input Polish`: includes the touch-sized Client Settings layout, non-left/outside click passthrough, larger aligned glass keycaps, opt-in coordinates and eight-way compass HUD modules, plus compass-direction unit tests. Package artifact `Horizon-PvP-Plus_v0.1.4_rev2` was uploaded; final API validation is pending.
 - `v0.1.3 Revision 1 — Keybind & Settings`: corrected key tuple order, interactive client settings, HUD alignment correction and revisioned bundle name. Requires fresh Horizon native compile and device verification.
 - `v0.1.1 — Touch Access`: version bump across package metadata and visible Mods title; includes the touch-launch settings action. Requires a fresh Horizon native compile and device verification.
 
