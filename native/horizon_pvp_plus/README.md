@@ -1,8 +1,8 @@
 # Horizon PvP+ native prototype
 
-**Current release: v0.1.3 · Revision 1 — Keybind & Settings**
+**Current release: v0.1.4 · Revision 1 — Mobile UI & Input Polish**
 
-**Bundle filename:** `Horizon-PvP-Plus_v0.1.3_rev1.hnmod`
+**Bundle filename:** `Horizon-PvP-Plus_v0.1.4_rev1.hnmod`
 
 This is the first native trait-mod prototype for the unified Horizon PvP+ client.
 
@@ -12,13 +12,16 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Native standalone-screen hook API: 111
 - Mod id: `horizon_pvp_plus`
 
-## Revision 1 (v0.1.3) — Keybind & Settings
+## Revision 1 (v0.1.4) — Mobile UI & Input Polish
 - Corrected native key tuple order to `[name, label, default]`; the previous release reversed the label and default key. Right Ctrl is now the actual default value.
 - Added HUD position presets: Top Left, Top Center and Top Right.
 - Split LMB and RMB into independent pressed-state tiles with independent CPS counts.
 - Added Shift and Ctrl key indicators.
 - Added drag-to-reposition for the client window (position applies on release).\n- Added an interactive Client Settings panel with toggles for keystrokes, mouse buttons, CPS, FPS and Performance Mode, plus HUD position cycling.\n- Corrected Top Center placement to center the complete HUD panel.
-- Bumped native bundle, mixin and crate versions to `0.1.3`.
+- Made the Client Settings panel use a compact two-column mobile layout with tighter row spacing and matching touch hitboxes.
+- Allowed non-left mouse input and clicks outside custom controls to pass through to the underlying screen instead of swallowing them.
+- Rebuilt the keystrokes overlay as a larger glass panel with aligned W/A/S/D keycaps and a separate bottom row for SPACE, SHIFT and CTRL.
+- Bumped native bundle, mixin and crate versions to `0.1.4`.
 
 ## Implemented in source (device verification still required)
 - Native mod-owned screen with original dark glass-style panel, category navigation, module catalog and inactive-state detail pane.
@@ -34,7 +37,7 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 ## Not implemented / not verified
 - The remaining catalog entries are UI placeholders, not working modules.
 - No coordinates, ping, armor, potion, hitbox, damage-indicator or custom-crosshair feature yet.
-- No search, module-list scrolling, draggable window, profiles, or verified persistent profile system.
+- No search, module-list scrolling, or verified persistent profile system. The menu window can be dragged by its header, but its offset is session-only.
 - Android screen open, touch, rotation, Escape/back and Right Ctrl behavior still require testing on the exact installed Horizon build. CI is not device validation.
 
 ## Native-code warning
