@@ -9,8 +9,9 @@ use std::{
 
 use horizon_client::mod_api::{
     CommandEvent, CommandsEvent, Corner, Flow, FrameEvent, Hooks, Host, HudEvent, KeyEvent,
-    NativeMod, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent,
-    ScreenMouseButtonReleasedPreEvent, ScreenRenderPostEvent, SettingsClickEvent, SettingsEvent,
+    NativeMod, ScreenCharTypedPreEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent,
+    ScreenMouseButtonReleasedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
+    SettingsClickEvent, SettingsEvent,
 };
 
 const MOD_ID: &str = "horizon_pvp_plus";
@@ -21,6 +22,9 @@ fn is_right_ctrl_press(key: &str, pressed: bool) -> bool {
 
 static CATEGORY: AtomicUsize = AtomicUsize::new(0);
 static SELECTED_MODULE: AtomicUsize = AtomicUsize::new(0);
+static MODULE_SCROLL: AtomicUsize = AtomicUsize::new(0);
+static SEARCH_QUERY: Mutex<String> = Mutex::new(String::new());
+static SEARCH_FOCUSED: AtomicBool = AtomicBool::new(false);
 static CLOSE_REQUESTED: AtomicBool = AtomicBool::new(false);
 
 // Keystrokes HUD state is driven by Horizon's real local input events.
@@ -173,43 +177,93 @@ impl HorizonPvpPlus {
             );
         }
 
+        let category = CATEGORY.load(Ordering::Relaxed);
+        let search_query = SEARCH_QUERY
+            .lock()
+            .map(|query| query.to_lowercase())
+            .unwrap_or_default();
+        let mobile_client_settings = category == 6 && panel_w < 500.0;
         host.text(
             event.batch,
-            "MODULES",
+            if mobile_client_settings { "CLIENT" } else { "MODULES" },
             [left + nav_w + 30.0, body_y + 12.0],
             0xFF9FA9CE,
             false,
         );
-        let category = CATEGORY.load(Ordering::Relaxed);
-        let mut row = 0usize;
-        for (index, (name, description, group)) in MODULES.iter().enumerate() {
-            if *group != category || (category == 6 && panel_w < 500.0) {
-                continue;
-            }
-            let y = body_y + 42.0 + row as f32 * 58.0;
-            let selected = SELECTED_MODULE.load(Ordering::Relaxed) == index;
-            if selected {
-                host.fill(
-                    event.batch,
-                    [left + nav_w + 24.0, y - 7.0, list_w - 12.0, 50.0],
-                    0xFF303454,
-                );
-            }
-            host.text(
+        if !mobile_client_settings {
+            let search_x = left + nav_w + 24.0;
+            let search_y = body_y + 31.0;
+            host.fill(
                 event.batch,
-                name,
-                [left + nav_w + 34.0, y],
-                0xFFFFFFFF,
-                false,
+                [search_x, search_y, list_w - 12.0, 27.0],
+                if SEARCH_FOCUSED.load(Ordering::Relaxed) {
+                    0xCC353A5D
+                } else {
+                    0xAA20263D
+                },
             );
+            let search_label = if search_query.is_empty() {
+                "Search modules..."
+            } else {
+                // The actual query is drawn below; this keeps an empty query readable.
+                ""
+            };
             host.text(
                 event.batch,
-                description,
-                [left + nav_w + 34.0, y + 19.0],
+                search_label,
+                [search_x + 8.0, search_y + 9.0],
                 0xFF9EA7C1,
                 false,
             );
-            row += 1;
+            if !search_query.is_empty() {
+                host.text(
+                    event.batch,
+                    &search_query,
+                    [search_x + 8.0, search_y + 9.0],
+                    0xFFEAF0FF,
+                    false,
+                );
+            }
+        }
+        let filtered = Self::filtered_modules(category, &search_query);
+        let scroll = MODULE_SCROLL.load(Ordering::Relaxed).min(filtered.len());
+        let visible_rows = ((body_h - 112.0) / 58.0).max(1.0) as usize;
+        if !mobile_client_settings {
+            for (row, index) in filtered.iter().enumerate().skip(scroll).take(visible_rows) {
+                let (name, description, _) = MODULES[*index];
+                let y = body_y + 68.0 + (row - scroll) as f32 * 58.0;
+                let selected = SELECTED_MODULE.load(Ordering::Relaxed) == *index;
+                if selected {
+                    host.fill(
+                        event.batch,
+                        [left + nav_w + 24.0, y - 7.0, list_w - 12.0, 50.0],
+                        0xFF303454,
+                    );
+                }
+                host.text(
+                    event.batch,
+                    name,
+                    [left + nav_w + 34.0, y],
+                    0xFFFFFFFF,
+                    false,
+                );
+                host.text(
+                    event.batch,
+                    description,
+                    [left + nav_w + 34.0, y + 19.0],
+                    0xFF9EA7C1,
+                    false,
+                );
+            }
+            if filtered.is_empty() {
+                host.text(
+                    event.batch,
+                    "No matching modules",
+                    [left + nav_w + 30.0, body_y + 82.0],
+                    0xFFB6BED6,
+                    false,
+                );
+            }
         }
 
         let selected = SELECTED_MODULE.load(Ordering::Relaxed);
@@ -400,6 +454,23 @@ impl HorizonPvpPlus {
 
     fn setting_enabled(host: &dyn Host, key: &str) -> bool {
         Self::setting(host, key, "true") == "true"
+    }
+
+    fn filtered_modules(category: usize, query: &str) -> Vec<usize> {
+        MODULES
+            .iter()
+            .enumerate()
+            .filter_map(|(index, (name, description, group))| {
+                let matches = query.is_empty()
+                    || name.to_lowercase().contains(query)
+                    || description.to_lowercase().contains(query);
+                if *group == category && matches {
+                    Some(index)
+                } else {
+                    None
+                }
+            })
+            .collect()
     }
 
     fn compass_direction(yaw: f32) -> &'static str {
@@ -928,12 +999,99 @@ impl Hooks for HorizonPvpPlus {
         host: &dyn Host,
         event: &mut ScreenKeyPressedPreEvent<'_>,
     ) -> Flow {
-        if host.mod_screen() == Some(MOD_ID) && event.key == "key.keyboard.escape" {
-            CLOSE_REQUESTED.store(true, Ordering::Relaxed);
-            Flow::Cancel
-        } else {
-            Flow::Continue
+        if host.mod_screen() != Some(MOD_ID) {
+            return Flow::Continue;
         }
+        match event.key {
+            "key.keyboard.escape" => {
+                CLOSE_REQUESTED.store(true, Ordering::Relaxed);
+                SEARCH_FOCUSED.store(false, Ordering::Relaxed);
+                Flow::Cancel
+            }
+            "key.keyboard.backspace" if SEARCH_FOCUSED.load(Ordering::Relaxed) => {
+                if let Ok(mut query) = SEARCH_QUERY.lock() {
+                    query.pop();
+                }
+                MODULE_SCROLL.store(0, Ordering::Relaxed);
+                Flow::Cancel
+            }
+            "key.keyboard.enter" => {
+                SEARCH_FOCUSED.store(false, Ordering::Relaxed);
+                Flow::Cancel
+            }
+            _ => Flow::Cancel,
+        }
+    }
+
+    fn screen_char_typed_pre(
+        &self,
+        host: &dyn Host,
+        event: &mut ScreenCharTypedPreEvent<'_>,
+    ) -> Flow {
+        if host.mod_screen() != Some(MOD_ID) || !SEARCH_FOCUSED.load(Ordering::Relaxed) {
+            return Flow::Cancel;
+        }
+        if !event.c.is_control() {
+            if let Ok(mut query) = SEARCH_QUERY.lock() {
+                if query.chars().count() < 32 {
+                    query.push(event.c);
+                }
+            }
+            MODULE_SCROLL.store(0, Ordering::Relaxed);
+        }
+        Flow::Cancel
+    }
+
+    fn screen_mouse_scrolled_pre(
+        &self,
+        host: &dyn Host,
+        event: &mut ScreenMouseScrolledPreEvent<'_>,
+    ) -> Flow {
+        if host.mod_screen() != Some(MOD_ID) {
+            return Flow::Continue;
+        }
+        let rect = event.screen.rect;
+        let width = rect[2].max(1.0);
+        let height = rect[3].max(1.0);
+        let panel_w = (width - 32.0).min(820.0).max(1.0);
+        let panel_h = (height - 32.0).min(500.0).max(1.0);
+        let left = (rect[0] + (width - panel_w) * 0.5)
+            .clamp(rect[0], rect[0] + width - panel_w);
+        let top = (rect[1] + (height - panel_h) * 0.5)
+            .clamp(rect[1], rect[1] + height - panel_h);
+        let nav_w = if panel_w < 500.0 { 90.0 } else { 142.0 };
+        let list_w = if panel_w < 500.0 { 125.0 } else { 226.0 };
+        let body_y = top + 60.0;
+        let body_h = panel_h - 74.0;
+        let [mouse_x, mouse_y] = event.screen.mouse;
+        let category = CATEGORY.load(Ordering::Relaxed);
+        if category == 6 && panel_w < 500.0 {
+            return Flow::Continue;
+        }
+        if mouse_x < left + nav_w + 18.0
+            || mouse_x > left + nav_w + list_w + 18.0
+            || mouse_y < body_y + 62.0
+            || mouse_y > body_y + body_h
+        {
+            return Flow::Continue;
+        }
+        let query = SEARCH_QUERY
+            .lock()
+            .map(|value| value.to_lowercase())
+            .unwrap_or_default();
+        let filtered = Self::filtered_modules(category, &query);
+        let visible_rows = ((body_h - 112.0) / 58.0).max(1.0) as usize;
+        let max_scroll = filtered.len().saturating_sub(visible_rows);
+        let delta = if event.scroll[1] < 0.0 {
+            1isize
+        } else if event.scroll[1] > 0.0 {
+            -1isize
+        } else {
+            0isize
+        };
+        let current = MODULE_SCROLL.load(Ordering::Relaxed) as isize;
+        MODULE_SCROLL.store((current + delta).clamp(0, max_scroll as isize) as usize, Ordering::Relaxed);
+        Flow::Cancel
     }
 
     fn screen_render_post(&self, host: &dyn Host, event: &mut ScreenRenderPostEvent<'_>) {
@@ -1023,12 +1181,24 @@ impl Hooks for HorizonPvpPlus {
             let row = ((mouse_y - body_y - 12.0) / 34.0).floor().max(0.0) as usize;
             if row < CATEGORIES.len() {
                 CATEGORY.store(row, Ordering::Relaxed);
+                MODULE_SCROLL.store(0, Ordering::Relaxed);
+                SEARCH_FOCUSED.store(false, Ordering::Relaxed);
                 if let Some(first) = MODULES.iter().position(|m| m.2 == row) {
                     SELECTED_MODULE.store(first, Ordering::Relaxed);
                 } else {
                     SELECTED_MODULE.store(usize::MAX, Ordering::Relaxed);
                 }
             }
+            return Flow::Cancel;
+        }
+
+        if !(CATEGORY.load(Ordering::Relaxed) == 6 && panel_w < 500.0)
+            && mouse_x >= left + nav_w + 24.0
+            && mouse_x <= left + nav_w + list_w + 12.0
+            && mouse_y >= body_y + 29.0
+            && mouse_y <= body_y + 58.0
+        {
+            SEARCH_FOCUSED.store(true, Ordering::Relaxed);
             return Flow::Cancel;
         }
 
@@ -1125,22 +1295,24 @@ impl Hooks for HorizonPvpPlus {
         if !(CATEGORY.load(Ordering::Relaxed) == 6 && panel_w < 500.0)
             && mouse_x >= left + nav_w + 24.0
             && mouse_x <= left + nav_w + list_w + 12.0
-            && mouse_y >= body_y + 34.0
-            && mouse_y <= body_y + 34.0 + MODULES.len() as f32 * 58.0
+            && mouse_y >= body_y + 62.0
+            && mouse_y <= body_y + body_h
         {
-            let row = ((mouse_y - body_y - 34.0) / 58.0).floor().max(0.0) as usize;
-            if let Some(index) = MODULES
-                .iter()
-                .enumerate()
-                .filter(|(_, module)| module.2 == CATEGORY.load(Ordering::Relaxed))
-                .map(|(index, _)| index)
-                .nth(row)
-            {
-                SELECTED_MODULE.store(index, Ordering::Relaxed);
+            let query = SEARCH_QUERY
+                .lock()
+                .map(|value| value.to_lowercase())
+                .unwrap_or_default();
+            let filtered = Self::filtered_modules(CATEGORY.load(Ordering::Relaxed), &query);
+            let row = ((mouse_y - body_y - 68.0) / 58.0).floor().max(0.0) as usize
+                + MODULE_SCROLL.load(Ordering::Relaxed);
+            if let Some(index) = filtered.get(row) {
+                SELECTED_MODULE.store(*index, Ordering::Relaxed);
             }
+            SEARCH_FOCUSED.store(false, Ordering::Relaxed);
             return Flow::Cancel;
         }
 
+        SEARCH_FOCUSED.store(false, Ordering::Relaxed);
         Flow::Continue
     }
 }
