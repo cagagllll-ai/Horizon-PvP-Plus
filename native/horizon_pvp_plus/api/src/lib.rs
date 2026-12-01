@@ -78,6 +78,53 @@ pub fn hooks() -> Box<dyn Hooks> {
 struct HorizonPvpPlus;
 
 impl HorizonPvpPlus {
+    fn draw_search_key(
+        &self,
+        host: &dyn Host,
+        batch: &mut horizon_client::mod_api::HudBatch,
+        label: &str,
+        x: f32,
+        y: f32,
+        width: f32,
+    ) {
+        host.fill(batch, [x, y, width, 24.0], 0xCC3B4263);
+        host.fill(batch, [x + 1.0, y + 1.0, width - 2.0, 22.0], 0xAA252B45);
+        let text_width = label.len() as f32 * 5.0;
+        host.text(
+            batch,
+            label,
+            [x + (width - text_width).max(0.0) * 0.5, y + 8.0],
+            0xFFEAF0FF,
+            true,
+        );
+    }
+
+    fn apply_search_key(label: &str) {
+        if let Ok(mut query) = SEARCH_QUERY.lock() {
+            match label {
+                "DEL" => {
+                    query.pop();
+                }
+                "CLR" => query.clear(),
+                _ => {
+                    if query.chars().count() < 32 {
+                        query.push_str(&label.to_lowercase());
+                    }
+                }
+            }
+        }
+        let query = SEARCH_QUERY
+            .lock()
+            .map(|value| value.to_lowercase())
+            .unwrap_or_default();
+        let filtered = Self::filtered_modules(CATEGORY.load(Ordering::Relaxed), &query);
+        SELECTED_MODULE.store(
+            filtered.first().copied().unwrap_or(usize::MAX),
+            Ordering::Relaxed,
+        );
+        MODULE_SCROLL.store(0, Ordering::Relaxed);
+    }
+
     fn draw(&self, host: &dyn Host, event: &mut ScreenRenderPostEvent<'_>) {
         if host.mod_screen() != Some(MOD_ID) {
             return;
@@ -450,6 +497,75 @@ impl HorizonPvpPlus {
             );
         }
 
+        if SEARCH_FOCUSED.load(Ordering::Relaxed) {
+            let keyboard_x = left + (panel_w - 310.0) * 0.5;
+            let keyboard_y = top + panel_h - 96.0;
+            host.fill(
+                event.batch,
+                [keyboard_x, keyboard_y, 310.0, 88.0],
+                0xF0181D31,
+            );
+            host.fill(
+                event.batch,
+                [keyboard_x + 1.0, keyboard_y + 1.0, 308.0, 86.0],
+                0xCC252B45,
+            );
+            for (index, label) in ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"]
+                .iter()
+                .enumerate()
+            {
+                self.draw_search_key(
+                    host,
+                    event.batch,
+                    label,
+                    keyboard_x + 7.0 + index as f32 * 30.0,
+                    keyboard_y + 8.0,
+                    26.0,
+                );
+            }
+            for (index, label) in ["A", "S", "D", "F", "G", "H", "J", "K", "L"]
+                .iter()
+                .enumerate()
+            {
+                self.draw_search_key(
+                    host,
+                    event.batch,
+                    label,
+                    keyboard_x + 22.0 + index as f32 * 30.0,
+                    keyboard_y + 34.0,
+                    26.0,
+                );
+            }
+            for (index, label) in ["Z", "X", "C", "V", "B", "N", "M"]
+                .iter()
+                .enumerate()
+            {
+                self.draw_search_key(
+                    host,
+                    event.batch,
+                    label,
+                    keyboard_x + 16.0 + index as f32 * 30.0,
+                    keyboard_y + 60.0,
+                    26.0,
+                );
+            }
+            self.draw_search_key(
+                host,
+                event.batch,
+                "DEL",
+                keyboard_x + 226.0,
+                keyboard_y + 60.0,
+                34.0,
+            );
+            self.draw_search_key(
+                host,
+                event.batch,
+                "CLR",
+                keyboard_x + 264.0,
+                keyboard_y + 60.0,
+                34.0,
+            );
+        }
         host.text(
             event.batch,
             "Drag the header to move  |  Right Ctrl toggles the menu",
@@ -1208,6 +1324,61 @@ impl Hooks for HorizonPvpPlus {
         {
             CLOSE_REQUESTED.store(true, Ordering::Relaxed);
             return Flow::Cancel;
+        }
+
+        if SEARCH_FOCUSED.load(Ordering::Relaxed) {
+            let keyboard_x = left + (panel_w - 310.0) * 0.5;
+            let keyboard_y = top + panel_h - 96.0;
+            let row = if mouse_y >= keyboard_y + 8.0 && mouse_y <= keyboard_y + 32.0 {
+                Some(0usize)
+            } else if mouse_y >= keyboard_y + 34.0 && mouse_y <= keyboard_y + 58.0 {
+                Some(1usize)
+            } else if mouse_y >= keyboard_y + 60.0 && mouse_y <= keyboard_y + 84.0 {
+                Some(2usize)
+            } else {
+                None
+            };
+            if let Some(row) = row {
+                let label = if row == 0 {
+                    let index = ((mouse_x - keyboard_x - 7.0) / 30.0).floor() as isize;
+                    if (0..10).contains(&index) && mouse_x >= keyboard_x + 7.0 + index as f32 * 30.0 {
+                        Some(["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"][index as usize])
+                    } else {
+                        None
+                    }
+                } else if row == 1 {
+                    let index = ((mouse_x - keyboard_x - 22.0) / 30.0).floor() as isize;
+                    if (0..9).contains(&index) && mouse_x >= keyboard_x + 22.0 + index as f32 * 30.0 {
+                        Some(["A", "S", "D", "F", "G", "H", "J", "K", "L"][index as usize])
+                    } else {
+                        None
+                    }
+                } else {
+                    let index = ((mouse_x - keyboard_x - 16.0) / 30.0).floor() as isize;
+                    if (0..7).contains(&index) && mouse_x >= keyboard_x + 16.0 + index as f32 * 30.0 {
+                        Some(["Z", "X", "C", "V", "B", "N", "M"][index as usize])
+                    } else if mouse_x >= keyboard_x + 226.0 && mouse_x <= keyboard_x + 260.0 {
+                        Some("DEL")
+                    } else if mouse_x >= keyboard_x + 264.0 && mouse_x <= keyboard_x + 298.0 {
+                        Some("CLR")
+                    } else {
+                        None
+                    }
+                };
+                if let Some(label) = label {
+                    Self::apply_search_key(label);
+                }
+                return Flow::Cancel;
+            }
+            let search_left = left + nav_w + 24.0;
+            let search_top = body_y + 31.0;
+            if mouse_x < search_left
+                || mouse_x > search_left + list_w - 12.0
+                || mouse_y < search_top
+                || mouse_y > search_top + 27.0
+            {
+                SEARCH_FOCUSED.store(false, Ordering::Relaxed);
+            }
         }
 
         if mouse_x >= left + 16.0
