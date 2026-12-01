@@ -1,6 +1,8 @@
 # Horizon PvP+ native prototype
 
-**Current revision: v0.1.2 — Layout & Controls**
+**Current release: v0.1.2 · Revision 1 — Layout & Controls**
+
+**Bundle filename:** `Horizon-PvP-Plus_v0.1.2_rev1.hnmod`
 
 This is the first native trait-mod prototype for the unified Horizon PvP+ client.
 
@@ -10,7 +12,7 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Native standalone-screen hook API: 111
 - Mod id: `horizon_pvp_plus`
 
-## Revision v0.1.2 — Layout & Controls
+## Revision 1 (v0.1.2) — Layout & Controls
 - Added a configurable `open_menu` key binding, default Right Ctrl.
 - Added HUD position presets: Top Left, Top Center and Top Right.
 - Split LMB and RMB into independent pressed-state tiles with independent CPS counts.
