@@ -7,7 +7,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "native" / "horizon_pvp_plus"
-OUTPUT = ROOT / "dist" / "Horizon-PvP-Plus_v0.1.4_rev4.hnmod"
+OUTPUT = ROOT / "dist" / "Horizon-PvP-Plus_v0.1.4_rev5.hnmod"
 BUNDLE_ID = "horizon_pvp_plus"
 ALLOWED_SUFFIXES = {".rs", ".toml"}
 ALLOWED_NAMES = {"README", "README.md", "LICENSE", "LICENSE.md", "NOTICE", "NOTICE.md", ".gitignore"}
