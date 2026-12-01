@@ -53,11 +53,12 @@ const CATEGORIES: [&str; 7] = [
     "Combat", "Movement", "Player", "Render", "World", "Misc", "Client",
 ];
 
-const MODULES: [(&str, &str, usize); 15] = [
+const MODULES: [(&str, &str, usize); 16] = [
     ("Custom Crosshair", "Reticle style and scale", 0),
     ("Hit Feedback", "Visual hit confirmation", 0),
     ("CPS Counter", "Mouse click rate display", 0),
     ("Keystrokes", "Movement key display", 1),
+    ("Mouse Buttons", "Independent LMB and RMB indicators", 1),
     ("Sprint / Sneak HUD", "Movement state indicators", 1),
     ("Armor HUD", "Armor status display", 2),
     ("Potion HUD", "Active effect timers", 2),
@@ -468,7 +469,7 @@ impl HorizonPvpPlus {
                 [settings_x, body_y + 112.0, 190.0, 32.0],
                 0xFF3C405A,
             );
-            let status = if selected == 9 || selected == 10 {
+            let status = if Self::module_setting(selected).is_some() {
                 "SOURCE IMPLEMENTED — DEVICE TEST PENDING"
             } else {
                 "PLANNED — NOT ACTIVE"
@@ -480,6 +481,22 @@ impl HorizonPvpPlus {
                 0xFFFFFFFF,
                 false,
             );
+            if Self::module_setting(selected).is_some() {
+                let enabled = Self::module_enabled(host, selected);
+                let toggle_width = (panel_w - nav_w - list_w - 66.0).clamp(80.0, 190.0);
+                host.fill(
+                    event.batch,
+                    [settings_x, body_y + 164.0, toggle_width, 32.0],
+                    if enabled { 0xFF394E67 } else { 0xFF3C405A },
+                );
+                host.text(
+                    event.batch,
+                    if enabled { "ENABLED" } else { "DISABLED" },
+                    [settings_x + 9.0, body_y + 176.0],
+                    0xFFFFFFFF,
+                    true,
+                );
+            }
         } else {
             host.text(
                 event.batch,
@@ -581,6 +598,39 @@ impl HorizonPvpPlus {
 
     fn setting_enabled(host: &dyn Host, key: &str) -> bool {
         Self::setting(host, key, "true") == "true"
+    }
+
+    fn module_setting(index: usize) -> Option<&'static str> {
+        match index {
+            2 => Some("show_cps"),
+            3 => Some("show_keystrokes"),
+            4 => Some("show_mouse_buttons"),
+            10 => Some("show_coordinates"),
+            11 => Some("show_compass"),
+            12 => Some("show_fps"),
+            _ => None,
+        }
+    }
+
+    fn module_enabled(host: &dyn Host, index: usize) -> bool {
+        match Self::module_setting(index) {
+            Some("show_fps" | "show_coordinates" | "show_compass") => {
+                Self::setting(host, Self::module_setting(index).unwrap(), "false") == "true"
+            }
+            Some(key) => Self::setting_enabled(host, key),
+            None => false,
+        }
+    }
+
+    fn toggle_module(host: &dyn Host, index: usize) {
+        if let Some(key) = Self::module_setting(index) {
+            let next = if Self::module_enabled(host, index) {
+                "false"
+            } else {
+                "true"
+            };
+            host.set_setting(MOD_ID, key, next);
+        }
     }
 
     fn filtered_modules(category: usize, query: &str) -> Vec<usize> {
@@ -1420,6 +1470,18 @@ impl Hooks for HorizonPvpPlus {
             return Flow::Cancel;
         }
 
+        let selected = SELECTED_MODULE.load(Ordering::Relaxed);
+        if CATEGORY.load(Ordering::Relaxed) != 6
+            && Self::module_setting(selected).is_some()
+            && mouse_x >= left + nav_w + list_w + 36.0
+            && mouse_x <= left + panel_w - 12.0
+            && mouse_y >= body_y + 154.0
+            && mouse_y <= body_y + 200.0
+        {
+            Self::toggle_module(host, selected);
+            return Flow::Cancel;
+        }
+
         if !(CATEGORY.load(Ordering::Relaxed) == 6 && panel_w < 500.0)
             && mouse_x >= left + nav_w + 24.0
             && mouse_x <= left + nav_w + list_w + 12.0
@@ -1572,8 +1634,8 @@ mod tests {
 
     #[test]
     fn module_search_filters_by_category_and_case_insensitive_text() {
-        assert_eq!(HorizonPvpPlus::filtered_modules(4, "coord"), vec![9]);
-        assert_eq!(HorizonPvpPlus::filtered_modules(4, "DIRECTION"), vec![10]);
+        assert_eq!(HorizonPvpPlus::filtered_modules(4, "coord"), vec![10]);
+        assert_eq!(HorizonPvpPlus::filtered_modules(4, "DIRECTION"), vec![11]);
         assert!(HorizonPvpPlus::filtered_modules(0, "not-a-module").is_empty());
     }
 
