@@ -32,6 +32,7 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Keystrokes HUD (W/A/S/D/Space) driven by local input events.
 - LMB/RMB pressed-state indicators and rolling one-second CPS counters.
 - Optional rolling one-second FPS counter.
+- Optional coordinates HUD and eight-way direction compass from the client camera snapshot; both have Client Settings toggles.
 - HUD corner, visibility and Performance Mode settings. Performance Mode skips this mod's decorative glow/reflection work only; it does not change Minecraft's renderer, shader workload, or guarantee higher game FPS.
 - The 15 catalog entries remain planned/inactive unless explicitly listed above.
 
