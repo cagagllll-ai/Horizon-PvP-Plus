@@ -1,7 +1,7 @@
 # Horizon PvP+ — Project State
 
 ## Current revision
-- **v0.1.2 · Revision 1 — Layout & Controls**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
+- **v0.1.3 · Revision 1 — Keybind & Settings**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
 
 ## Product
 A unified, modular client-side enhancement suite for Horizon Android. Use original Horizon PvP+ branding; the supplied discontinued-client image is a design reference only.
@@ -13,7 +13,7 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Horizon source pin: `GoyDevv/Horizon-Android@f1a105d2745a866fe287a8159738c0a20421f772`.
 - Native hook API requirement: 111.
 - Project repository: `cagagllll-ai/Horizon-PvP-Plus`, branch `main`.
-- Latest reviewed native source commit: `4dabc3d28dfce998dfb2b98ed6ffc9cbb1474134`.
+- Latest reviewed native source commit: pending v0.1.3 CI.
 
 ## Architecture
 - Supported implementation is a native Rust trait mod / mixin bundle built by Horizon. The legacy `horizon-mod-sdk` WASM route is not the production path.
@@ -24,11 +24,11 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 ## Implemented in source (not yet device-verified)
 - Mod-owned glass-style screen with seven categories, 15 catalog entries, category/module selection, header-X close and Escape close.
 - `/horizonpvp` command registration and command handler. If opening the screen fails, the command returns `Flow::Continue` rather than being silently consumed.
-- Right Ctrl key-down open/close toggle via API 111 `Hooks::key`. This global callback is not cancellable; do not claim the key is consumed.
+- Right Ctrl key-down open/close toggle via API 111 `Hooks::key`; key tuple order corrected to `[name, label, default]` after discovering the prior source reversed the label and default. This global callback is not cancellable; do not claim the key is consumed.
 - Keystrokes HUD for W/A/S/D/Space using local input events.
 - LMB/RMB pressed-state indicators and rolling one-second CPS counts.
 - Optional rolling one-second FPS counter.
-- HUD corner, visibility and Performance Mode settings.
+- Interactive Client Settings page: keystrokes, mouse buttons, CPS, FPS, Performance Mode and HUD position controls.
 - Performance Mode skips this mod's decorative glow/reflection work only. It does not change Minecraft's renderer, shader workload or guarantee 70 FPS.
 
 ## Still planned / unverified
@@ -40,7 +40,7 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Do not infer that a Mods row marked ACTIVE means the selected game instance is running the compiled native build.
 
 ## Revision history
-- `v0.1.2 Revision 1 — Layout & Controls`: configurable open-menu key binding, top-only HUD anchors, separate LMB/RMB pressed tiles and CPS counts, Shift/Ctrl keycaps, and drag-to-reposition menu window. Requires fresh Horizon native compile and device verification.
+- `v0.1.3 Revision 1 — Keybind & Settings`: corrected key tuple order, interactive client settings, HUD alignment correction and revisioned bundle name. Requires fresh Horizon native compile and device verification.
 - `v0.1.1 — Touch Access`: version bump across package metadata and visible Mods title; includes the touch-launch settings action. Requires a fresh Horizon native compile and device verification.
 
 ## Verification
