@@ -1342,7 +1342,9 @@ impl Hooks for HorizonPvpPlus {
             } else {
                 None
             };
-            if let Some(row) = row {
+            if let Some(row) = row.filter(|_| {
+                mouse_x >= keyboard_x && mouse_x <= keyboard_x + 310.0
+            }) {
                 let label = if row == 0 {
                     let index = ((mouse_x - keyboard_x - 7.0) / 30.0).floor() as isize;
                     if (0..10).contains(&index)
