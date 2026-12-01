@@ -34,17 +34,17 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Open/close command route for `/horizonpvp`; failed screen-open attempts fall through rather than being silently consumed.
 - Global Right Ctrl key-down toggle using the pinned API 111 key hook. The hook is not cancellable; it does not suppress any vanilla key mapping.
 - Escape and header-X close paths.
-- Keystrokes HUD (W/A/S/D/Space) driven by local input events.
-- LMB/RMB pressed-state indicators and rolling one-second CPS counters.
+- Keystrokes HUD (W/A/S/D/Space/Shift/Ctrl) driven by local input events.
+- Independent LMB/RMB pressed-state indicators and rolling one-second CPS counters, plus a dedicated Mouse Buttons module.
 - Optional rolling one-second FPS counter.
-- Optional coordinates HUD and eight-way direction compass from the client camera snapshot; both have Client Settings toggles.
+- Optional coordinates HUD and eight-way direction compass from the client camera snapshot; both have Client Settings toggles and module-detail switches.
 - HUD corner, visibility and Performance Mode settings. Performance Mode skips this mod's decorative glow/reflection work only; it does not change Minecraft's renderer, shader workload, or guarantee higher game FPS.
-- The 15 catalog entries remain planned/inactive unless explicitly listed above.
+- The 16 catalog entries include six source-implemented HUD modules; the rest remain planned/inactive.
 
 ## Not implemented / not verified
-- The remaining catalog entries are UI placeholders, not working modules.
-- No coordinates, ping, armor, potion, hitbox, damage-indicator or custom-crosshair feature yet.
-- No persistent profile system yet. Search text entry currently requires a keyboard; API 111 exposes character input but no supported request to open Android's soft keyboard. The menu window can be dragged by its header, but its offset is session-only.
+- The remaining catalog entries beyond the six source-implemented HUD modules are UI placeholders, not working modules.
+- No ping, armor, potion, hitbox, damage-indicator or custom-crosshair feature yet.
+- No persistent profile system yet. The built-in touch QWERTY keyboard handles module search. The menu window can be dragged by its header, but its offset is session-only.
 - Android screen open, touch, rotation, Escape/back and Right Ctrl behavior still require testing on the exact installed Horizon build. CI is not device validation.
 
 ## Native-code warning
