@@ -1,6 +1,6 @@
 # Horizon PvP+ module catalog
 
-This is the intended unified catalog. Entries describe planned client-side features, not completed functionality. Modules remain **planned/inactive** until they have a real native implementation, a successful build, and a device test. Keystrokes, CPS and FPS have source implementations; they are not yet device-verified.
+This is the intended unified catalog. Entries describe planned client-side features, not completed functionality. Modules remain **planned/inactive** until they have a real native implementation, a successful build, and a device test. Keystrokes, Mouse Buttons, CPS, FPS, Coordinates and Direction Compass have source implementations; they are not yet device-verified.
 
 ## Combat
 
@@ -15,6 +15,7 @@ This is the intended unified catalog. Entries describe planned client-side featu
 | Module | Intended behavior | Constraints |
 |---|---|---|
 | Keystrokes | Show movement keys and pressed state | Implemented in source; device verification pending; local input only |
+| Mouse Buttons | Show independent left/right pressed states and click counts | Implemented in source; device verification pending; local input only |
 | Sprint / Sneak HUD | Show sprint and sneak state | Display state only |
 
 ## Player
@@ -51,6 +52,8 @@ This is the intended unified catalog. Entries describe planned client-side featu
 |---|---|---|
 | Theme & UI Scale | Adjust the client's panel theme, opacity and scale | Persist only through a verified storage path |
 | Module Profiles | Save and restore module visibility/settings presets | Implement only after persistence is verified |
+
+The implemented HUD modules can be enabled or disabled from Client Settings and from their module detail panel. Remaining catalog entries are still planned/inactive.
 
 ## Implementation order
 
