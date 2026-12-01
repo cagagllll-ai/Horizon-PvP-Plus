@@ -275,19 +275,28 @@ impl HorizonPvpPlus {
                     }
                 ),
                 format!("HUD Position: {}", Self::hud_position(host)),
+                format!(
+                    "Coordinates HUD: {}",
+                    if Self::setting(host, "show_coordinates", "false") == "true" { "ON" } else { "OFF" }
+                ),
+                format!(
+                    "Direction Compass: {}",
+                    if Self::setting(host, "show_compass", "false") == "true" { "ON" } else { "OFF" }
+                ),
             ];
-            let row_gap = if panel_w < 500.0 { 38.0 } else { 48.0 };
+            let row_gap = if panel_w < 500.0 { 29.0 } else { 44.0 };
+            let row_height = if panel_w < 500.0 { 26.0 } else { 38.0 };
             for (i, label) in rows.iter().enumerate() {
-                let y = body_y + 62.0 + i as f32 * row_gap;
+                let y = body_y + 58.0 + i as f32 * row_gap;
                 let row_w = if panel_w < 500.0 {
                     (panel_w - nav_w - 42.0).max(90.0)
                 } else {
                     (panel_w - nav_w - list_w - 66.0).max(90.0)
                 };
-                host.fill(event.batch, [settings_x, y - 7.0, row_w, 38.0], 0xAA272C46);
+                host.fill(event.batch, [settings_x, y - 4.0, row_w, row_height], 0xAA272C46);
                 host.fill(
                     event.batch,
-                    [settings_x + 1.0, y - 6.0, row_w - 2.0, 36.0],
+                    [settings_x + 1.0, y - 3.0, row_w - 2.0, row_height - 2.0],
                     0x88343A58,
                 );
                 host.text(
@@ -374,6 +383,12 @@ impl HorizonPvpPlus {
 
     fn setting_enabled(host: &dyn Host, key: &str) -> bool {
         Self::setting(host, key, "true") == "true"
+    }
+
+    fn compass_direction(yaw: f32) -> &'static str {
+        const DIRECTIONS: [&str; 8] = ["S", "SW", "W", "NW", "N", "NE", "E", "SE"];
+        let index = ((yaw.rem_euclid(360.0) + 22.5) / 45.0).floor() as usize % DIRECTIONS.len();
+        DIRECTIONS[index]
     }
 
     fn hud_position(host: &dyn Host) -> &'static str {
@@ -578,6 +593,32 @@ impl HorizonPvpPlus {
                 true,
             );
         }
+        if Self::setting(host, "show_coordinates", "false") == "true" {
+            if let Some(camera) = host.camera() {
+                let (px, py) = Self::hud_place(event, position, 150.0, 25.0);
+                host.fill(event.batch, [px, py, 150.0, 25.0], 0x68101828);
+                host.text(
+                    event.batch,
+                    &format!("XYZ  {:.1}  {:.1}  {:.1}", camera.position[0], camera.position[1], camera.position[2]),
+                    [px + 7.0, py + 8.0],
+                    0xFFEAF0FF,
+                    true,
+                );
+            }
+        }
+        if Self::setting(host, "show_compass", "false") == "true" {
+            if let Some(camera) = host.camera() {
+                let (dx, dy) = Self::hud_place(event, position, 92.0, 25.0);
+                host.fill(event.batch, [dx, dy, 92.0, 25.0], 0x68101828);
+                host.text(
+                    event.batch,
+                    &format!("FACING  {}", Self::compass_direction(camera.yaw)),
+                    [dx + 7.0, dy + 8.0],
+                    0xFFEAF0FF,
+                    true,
+                );
+            }
+        }
         if Self::setting_enabled(host, "show_mouse_buttons") {
             let (cx, cy) = Self::hud_place(event, position, 116.0, 27.0);
             if performance_mode {
@@ -682,6 +723,14 @@ impl Hooks for HorizonPvpPlus {
             "OFF"
         };
         event.buttons.push(format!("Show FPS Counter: {fps}"));
+        event.buttons.push(format!(
+            "Show Coordinates HUD: {}",
+            if Self::setting(host, "show_coordinates", "false") == "true" { "ON" } else { "OFF" }
+        ));
+        event.buttons.push(format!(
+            "Show Direction Compass: {}",
+            if Self::setting(host, "show_compass", "false") == "true" { "ON" } else { "OFF" }
+        ));
     }
 
     fn settings_click(&self, host: &mut dyn Host, event: &mut SettingsClickEvent<'_>) {
@@ -740,6 +789,14 @@ impl Hooks for HorizonPvpPlus {
                     "true"
                 };
                 host.set_setting(MOD_ID, "show_fps", next);
+            }
+            7 => {
+                let next = if Self::setting(host, "show_coordinates", "false") == "true" { "false" } else { "true" };
+                host.set_setting(MOD_ID, "show_coordinates", next);
+            }
+            8 => {
+                let next = if Self::setting(host, "show_compass", "false") == "true" { "false" } else { "true" };
+                host.set_setting(MOD_ID, "show_compass", next);
             }
             _ => {}
         }
@@ -948,9 +1005,9 @@ impl Hooks for HorizonPvpPlus {
                 })
             && mouse_x <= left + panel_w - 12.0
             && mouse_y >= body_y + 55.0
-            && mouse_y <= body_y + 55.0 + 6.0 * (if panel_w < 500.0 { 38.0 } else { 48.0 })
+            && mouse_y <= body_y + 55.0 + 8.0 * (if panel_w < 500.0 { 29.0 } else { 44.0 })
         {
-            let row_gap = if panel_w < 500.0 { 38.0 } else { 48.0 };
+            let row_gap = if panel_w < 500.0 { 29.0 } else { 44.0 };
             let row = ((mouse_y - body_y - 55.0) / row_gap).floor() as usize;
             match row {
                 0 => host.set_setting(
@@ -1006,6 +1063,8 @@ impl Hooks for HorizonPvpPlus {
                     };
                     host.set_setting(MOD_ID, "hud_position", next);
                 }
+                6 => host.set_setting(MOD_ID, "show_coordinates", if Self::setting(host, "show_coordinates", "false") == "true" { "false" } else { "true" }),
+                7 => host.set_setting(MOD_ID, "show_compass", if Self::setting(host, "show_compass", "false") == "true" { "false" } else { "true" }),
                 _ => {}
             }
             return Flow::Cancel;
