@@ -216,14 +216,22 @@ impl HorizonPvpPlus {
                 false,
             );
             if !search_query.is_empty() {
+                let search_display = search_query.chars().take(14).collect::<String>();
                 host.text(
                     event.batch,
-                    &search_query,
+                    &search_display,
                     [search_x + 8.0, search_y + 9.0],
                     0xFFEAF0FF,
                     false,
                 );
             }
+            host.text(
+                event.batch,
+                "X",
+                [search_x + list_w - 30.0, search_y + 9.0],
+                0xFFB8C5F5,
+                true,
+            );
         }
         let filtered = Self::filtered_modules(category, &search_query);
         let scroll = MODULE_SCROLL.load(Ordering::Relaxed).min(filtered.len());
@@ -1012,6 +1020,12 @@ impl Hooks for HorizonPvpPlus {
                 if let Ok(mut query) = SEARCH_QUERY.lock() {
                     query.pop();
                 }
+                let query = SEARCH_QUERY
+                    .lock()
+                    .map(|value| value.to_lowercase())
+                    .unwrap_or_default();
+                let filtered = Self::filtered_modules(CATEGORY.load(Ordering::Relaxed), &query);
+                SELECTED_MODULE.store(filtered.first().copied().unwrap_or(usize::MAX), Ordering::Relaxed);
                 MODULE_SCROLL.store(0, Ordering::Relaxed);
                 Flow::Cancel
             }
@@ -1037,6 +1051,12 @@ impl Hooks for HorizonPvpPlus {
                     query.push(event.c);
                 }
             }
+            let query = SEARCH_QUERY
+                .lock()
+                .map(|value| value.to_lowercase())
+                .unwrap_or_default();
+            let filtered = Self::filtered_modules(CATEGORY.load(Ordering::Relaxed), &query);
+            SELECTED_MODULE.store(filtered.first().copied().unwrap_or(usize::MAX), Ordering::Relaxed);
             MODULE_SCROLL.store(0, Ordering::Relaxed);
         }
         Flow::Cancel
@@ -1183,11 +1203,12 @@ impl Hooks for HorizonPvpPlus {
                 CATEGORY.store(row, Ordering::Relaxed);
                 MODULE_SCROLL.store(0, Ordering::Relaxed);
                 SEARCH_FOCUSED.store(false, Ordering::Relaxed);
-                if let Some(first) = MODULES.iter().position(|m| m.2 == row) {
-                    SELECTED_MODULE.store(first, Ordering::Relaxed);
-                } else {
-                    SELECTED_MODULE.store(usize::MAX, Ordering::Relaxed);
-                }
+                let query = SEARCH_QUERY
+                    .lock()
+                    .map(|value| value.to_lowercase())
+                    .unwrap_or_default();
+                let filtered = Self::filtered_modules(row, &query);
+                SELECTED_MODULE.store(filtered.first().copied().unwrap_or(usize::MAX), Ordering::Relaxed);
             }
             return Flow::Cancel;
         }
@@ -1198,7 +1219,17 @@ impl Hooks for HorizonPvpPlus {
             && mouse_y >= body_y + 29.0
             && mouse_y <= body_y + 58.0
         {
-            SEARCH_FOCUSED.store(true, Ordering::Relaxed);
+            if mouse_x >= left + nav_w + list_w - 22.0 {
+                if let Ok(mut query) = SEARCH_QUERY.lock() {
+                    query.clear();
+                }
+                let filtered = Self::filtered_modules(CATEGORY.load(Ordering::Relaxed), "");
+                SELECTED_MODULE.store(filtered.first().copied().unwrap_or(usize::MAX), Ordering::Relaxed);
+                MODULE_SCROLL.store(0, Ordering::Relaxed);
+                SEARCH_FOCUSED.store(false, Ordering::Relaxed);
+            } else {
+                SEARCH_FOCUSED.store(true, Ordering::Relaxed);
+            }
             return Flow::Cancel;
         }
 
@@ -1327,6 +1358,13 @@ mod tests {
         assert!(!is_right_ctrl_press("key.keyboard.right.control", false));
         assert!(!is_right_ctrl_press("key.keyboard.left.control", true));
         assert!(!is_right_ctrl_press("key.keyboard.right.alt", true));
+    }
+
+    #[test]
+    fn module_search_filters_by_category_and_case_insensitive_text() {
+        assert_eq!(HorizonPvpPlus::filtered_modules(4, "coord"), vec![9]);
+        assert_eq!(HorizonPvpPlus::filtered_modules(4, "DIRECTION"), vec![10]);
+        assert!(HorizonPvpPlus::filtered_modules(0, "not-a-module").is_empty());
     }
 
     #[test]
