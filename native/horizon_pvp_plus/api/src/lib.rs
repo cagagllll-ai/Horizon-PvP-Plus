@@ -16,6 +16,7 @@ use horizon_client::mod_api::{
 
 const MOD_ID: &str = "horizon_pvp_plus";
 
+#[cfg(test)]
 fn is_right_ctrl_press(key: &str, pressed: bool) -> bool {
     key == "key.keyboard.right.control" && pressed
 }
@@ -634,13 +635,14 @@ impl HorizonPvpPlus {
     }
 
     fn filtered_modules(category: usize, query: &str) -> Vec<usize> {
+        let query = query.to_lowercase();
         MODULES
             .iter()
             .enumerate()
             .filter_map(|(index, (name, description, group))| {
                 let matches = query.is_empty()
-                    || name.to_lowercase().contains(query)
-                    || description.to_lowercase().contains(query);
+                    || name.to_lowercase().contains(&query)
+                    || description.to_lowercase().contains(&query);
                 if *group == category && matches {
                     Some(index)
                 } else {
