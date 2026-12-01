@@ -34,7 +34,7 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 
 ## Still planned / unverified
 - The remaining catalog entries (custom crosshair, hit feedback, sprint/sneak, armor, potion, hitboxes, damage indicators, ping and profiles) are not implemented gameplay/HUD modules. Their menu entries remain placeholders.
-- Module search uses the screen character hook and keyboard Backspace/Enter; module-list scrolling uses the screen scroll hook. No persistent profiles. The menu window has a session-only header drag offset.
+- Module search uses the screen character hook and keyboard Backspace/Enter; module-list scrolling uses the screen scroll hook. Search text entry requires a keyboard because API 111 exposes no soft-keyboard invocation helper. No persistent profiles. The menu window has a session-only header drag offset.
 - The earlier user test showed `Unknown or incomplete command` for `/horizonpvp`. It is not yet proven whether the cause was a missing/incorrect native build selection or hook registration/dispatch.
 - Need to verify the launcher's Native build status for the selected instance, successful Compile result, and that the selected instance contains `horizon_pvp_plus`.
 - Need on-device tests for Right Ctrl, command registration, screen render/taps, Escape/back, rotation, HUD alignment, keyboard/IME and sustained performance.
