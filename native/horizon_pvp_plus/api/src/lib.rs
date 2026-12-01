@@ -277,11 +277,19 @@ impl HorizonPvpPlus {
                 format!("HUD Position: {}", Self::hud_position(host)),
                 format!(
                     "Coordinates HUD: {}",
-                    if Self::setting(host, "show_coordinates", "false") == "true" { "ON" } else { "OFF" }
+                    if Self::setting(host, "show_coordinates", "false") == "true" {
+                        "ON"
+                    } else {
+                        "OFF"
+                    }
                 ),
                 format!(
                     "Direction Compass: {}",
-                    if Self::setting(host, "show_compass", "false") == "true" { "ON" } else { "OFF" }
+                    if Self::setting(host, "show_compass", "false") == "true" {
+                        "ON"
+                    } else {
+                        "OFF"
+                    }
                 ),
             ];
             let row_gap = if panel_w < 500.0 { 29.0 } else { 44.0 };
@@ -293,7 +301,11 @@ impl HorizonPvpPlus {
                 } else {
                     (panel_w - nav_w - list_w - 66.0).max(90.0)
                 };
-                host.fill(event.batch, [settings_x, y - 4.0, row_w, row_height], 0xAA272C46);
+                host.fill(
+                    event.batch,
+                    [settings_x, y - 4.0, row_w, row_height],
+                    0xAA272C46,
+                );
                 host.fill(
                     event.batch,
                     [settings_x + 1.0, y - 3.0, row_w - 2.0, row_height - 2.0],
@@ -604,7 +616,10 @@ impl HorizonPvpPlus {
                 host.fill(event.batch, [px, py, 150.0, 25.0], 0x68101828);
                 host.text(
                     event.batch,
-                    &format!("XYZ  {:.1}  {:.1}  {:.1}", camera.position[0], camera.position[1], camera.position[2]),
+                    &format!(
+                        "XYZ  {:.1}  {:.1}  {:.1}",
+                        camera.position[0], camera.position[1], camera.position[2]
+                    ),
                     [px + 7.0, py + 8.0],
                     0xFFEAF0FF,
                     true,
@@ -730,11 +745,19 @@ impl Hooks for HorizonPvpPlus {
         event.buttons.push(format!("Show FPS Counter: {fps}"));
         event.buttons.push(format!(
             "Show Coordinates HUD: {}",
-            if Self::setting(host, "show_coordinates", "false") == "true" { "ON" } else { "OFF" }
+            if Self::setting(host, "show_coordinates", "false") == "true" {
+                "ON"
+            } else {
+                "OFF"
+            }
         ));
         event.buttons.push(format!(
             "Show Direction Compass: {}",
-            if Self::setting(host, "show_compass", "false") == "true" { "ON" } else { "OFF" }
+            if Self::setting(host, "show_compass", "false") == "true" {
+                "ON"
+            } else {
+                "OFF"
+            }
         ));
     }
 
@@ -796,11 +819,19 @@ impl Hooks for HorizonPvpPlus {
                 host.set_setting(MOD_ID, "show_fps", next);
             }
             7 => {
-                let next = if Self::setting(host, "show_coordinates", "false") == "true" { "false" } else { "true" };
+                let next = if Self::setting(host, "show_coordinates", "false") == "true" {
+                    "false"
+                } else {
+                    "true"
+                };
                 host.set_setting(MOD_ID, "show_coordinates", next);
             }
             8 => {
-                let next = if Self::setting(host, "show_compass", "false") == "true" { "false" } else { "true" };
+                let next = if Self::setting(host, "show_compass", "false") == "true" {
+                    "false"
+                } else {
+                    "true"
+                };
                 host.set_setting(MOD_ID, "show_compass", next);
             }
             _ => {}
@@ -1068,8 +1099,24 @@ impl Hooks for HorizonPvpPlus {
                     };
                     host.set_setting(MOD_ID, "hud_position", next);
                 }
-                6 => host.set_setting(MOD_ID, "show_coordinates", if Self::setting(host, "show_coordinates", "false") == "true" { "false" } else { "true" }),
-                7 => host.set_setting(MOD_ID, "show_compass", if Self::setting(host, "show_compass", "false") == "true" { "false" } else { "true" }),
+                6 => host.set_setting(
+                    MOD_ID,
+                    "show_coordinates",
+                    if Self::setting(host, "show_coordinates", "false") == "true" {
+                        "false"
+                    } else {
+                        "true"
+                    },
+                ),
+                7 => host.set_setting(
+                    MOD_ID,
+                    "show_compass",
+                    if Self::setting(host, "show_compass", "false") == "true" {
+                        "false"
+                    } else {
+                        "true"
+                    },
+                ),
                 _ => {}
             }
             return Flow::Cancel;
