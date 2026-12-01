@@ -1146,9 +1146,9 @@ impl Hooks for HorizonPvpPlus {
                     .unwrap_or_default();
                 let filtered = Self::filtered_modules(CATEGORY.load(Ordering::Relaxed), &query);
                 SELECTED_MODULE.store(
-                filtered.first().copied().unwrap_or(usize::MAX),
-                Ordering::Relaxed,
-            );
+                    filtered.first().copied().unwrap_or(usize::MAX),
+                    Ordering::Relaxed,
+                );
                 MODULE_SCROLL.store(0, Ordering::Relaxed);
                 Flow::Cancel
             }
@@ -1180,9 +1180,9 @@ impl Hooks for HorizonPvpPlus {
                 .unwrap_or_default();
             let filtered = Self::filtered_modules(CATEGORY.load(Ordering::Relaxed), &query);
             SELECTED_MODULE.store(
-                    filtered.first().copied().unwrap_or(usize::MAX),
-                    Ordering::Relaxed,
-                );
+                filtered.first().copied().unwrap_or(usize::MAX),
+                Ordering::Relaxed,
+            );
             MODULE_SCROLL.store(0, Ordering::Relaxed);
         }
         Flow::Cancel
