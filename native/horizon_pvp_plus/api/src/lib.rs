@@ -185,7 +185,11 @@ impl HorizonPvpPlus {
         let mobile_client_settings = category == 6 && panel_w < 500.0;
         host.text(
             event.batch,
-            if mobile_client_settings { "CLIENT" } else { "MODULES" },
+            if mobile_client_settings {
+                "CLIENT"
+            } else {
+                "MODULES"
+            },
             [left + nav_w + 30.0, body_y + 12.0],
             0xFF9FA9CE,
             false,
@@ -1025,7 +1029,10 @@ impl Hooks for HorizonPvpPlus {
                     .map(|value| value.to_lowercase())
                     .unwrap_or_default();
                 let filtered = Self::filtered_modules(CATEGORY.load(Ordering::Relaxed), &query);
-                SELECTED_MODULE.store(filtered.first().copied().unwrap_or(usize::MAX), Ordering::Relaxed);
+                SELECTED_MODULE.store(
+                    filtered.first().copied().unwrap_or(usize::MAX),
+                    Ordering::Relaxed,
+                );
                 MODULE_SCROLL.store(0, Ordering::Relaxed);
                 Flow::Cancel
             }
@@ -1114,7 +1121,10 @@ impl Hooks for HorizonPvpPlus {
             0isize
         };
         let current = MODULE_SCROLL.load(Ordering::Relaxed) as isize;
-        MODULE_SCROLL.store((current + delta).clamp(0, max_scroll as isize) as usize, Ordering::Relaxed);
+        MODULE_SCROLL.store(
+            (current + delta).clamp(0, max_scroll as isize) as usize,
+            Ordering::Relaxed,
+        );
         Flow::Cancel
     }
 
