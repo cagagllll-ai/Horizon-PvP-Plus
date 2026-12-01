@@ -556,7 +556,7 @@ impl Hooks for HorizonPvpPlus {
     fn mods(&self, _host: &mut dyn Host, event: &mut horizon_client::mod_api::ModsEvent<'_>) {
         event.mods.push(NativeMod {
             id: MOD_ID.to_owned(),
-            title: "Horizon PvP+ v0.1.2 — Layout & Controls".to_owned(),
+            title: "Horizon PvP+ v0.1.3 — Keybind & Settings".to_owned(),
             description: "A touch-friendly PvP HUD and client utility suite".to_owned(),
             keys: vec![[
                 "open_menu".to_owned(),
@@ -820,8 +820,8 @@ impl Hooks for HorizonPvpPlus {
             MENU_OFFSET_X.lock().map(|v| *v).unwrap_or(0.0),
             MENU_OFFSET_Y.lock().map(|v| *v).unwrap_or(0.0),
         );
-        let left = (rect[0] + (width - panel_w) * 0.5 + offset_x).clamp(rect[0], rect[0] + width - panel_w);
-        let top = (rect[1] + (height - panel_h) * 0.5 + offset_y).clamp(rect[1], rect[1] + height - panel_h);
+        let left = (rect[0] + (width - panel_w) * 0.5 + offset_x)\n            .clamp(rect[0], rect[0] + width - panel_w);
+        let top = (rect[1] + (height - panel_h) * 0.5 + offset_y)\n            .clamp(rect[1], rect[1] + height - panel_h);
 
         let nav_w = if panel_w < 500.0 { 90.0 } else { 142.0 };
         let list_w = if panel_w < 500.0 { 125.0 } else { 226.0 };
