@@ -215,25 +215,93 @@ impl HorizonPvpPlus {
         let selected = SELECTED_MODULE.load(Ordering::Relaxed);
         let settings_x = left + nav_w + list_w + 42.0;
         if category == 6 {
-            host.text(event.batch, "CLIENT SETTINGS", [settings_x, body_y + 16.0], 0xFFFFFFFF, true);
-            host.text(event.batch, "Live controls for your PvP HUD", [settings_x, body_y + 37.0], 0xFFB6BED6, false);
+            host.text(
+                event.batch,
+                "CLIENT SETTINGS",
+                [settings_x, body_y + 16.0],
+                0xFFFFFFFF,
+                true,
+            );
+            host.text(
+                event.batch,
+                "Live controls for your PvP HUD",
+                [settings_x, body_y + 37.0],
+                0xFFB6BED6,
+                false,
+            );
             let rows = [
-                format!("Keystrokes HUD: {}", if Self::setting_enabled(host, "show_keystrokes") { "ON" } else { "OFF" }),
-                format!("Mouse Buttons: {}", if Self::setting_enabled(host, "show_mouse_buttons") { "ON" } else { "OFF" }),
-                format!("CPS Counter: {}", if Self::setting_enabled(host, "show_cps") { "ON" } else { "OFF" }),
-                format!("FPS Counter: {}", if Self::setting(host, "show_fps", "false") == "true" { "ON" } else { "OFF" }),
-                format!("Performance Mode: {}", if Self::setting(host, "performance_mode", "false") == "true" { "ON" } else { "OFF" }),
+                format!(
+                    "Keystrokes HUD: {}",
+                    if Self::setting_enabled(host, "show_keystrokes") {
+                        "ON"
+                    } else {
+                        "OFF"
+                    }
+                ),
+                format!(
+                    "Mouse Buttons: {}",
+                    if Self::setting_enabled(host, "show_mouse_buttons") {
+                        "ON"
+                    } else {
+                        "OFF"
+                    }
+                ),
+                format!(
+                    "CPS Counter: {}",
+                    if Self::setting_enabled(host, "show_cps") {
+                        "ON"
+                    } else {
+                        "OFF"
+                    }
+                ),
+                format!(
+                    "FPS Counter: {}",
+                    if Self::setting(host, "show_fps", "false") == "true" {
+                        "ON"
+                    } else {
+                        "OFF"
+                    }
+                ),
+                format!(
+                    "Performance Mode: {}",
+                    if Self::setting(host, "performance_mode", "false") == "true" {
+                        "ON"
+                    } else {
+                        "OFF"
+                    }
+                ),
                 format!("HUD Position: {}", Self::hud_position(host)),
             ];
             for (i, label) in rows.iter().enumerate() {
                 let y = body_y + 62.0 + i as f32 * 48.0;
                 let row_w = (panel_w - nav_w - list_w - 66.0).max(90.0);
-                host.fill(event.batch, [settings_x, y - 7.0, row_w, 38.0], 0xAA272C46);
-                host.fill(event.batch, [settings_x + 1.0, y - 6.0, row_w - 2.0, 36.0], 0x88343A58);
-                host.text(event.batch, label, [settings_x + 10.0, y + 5.0], 0xFFEAF0FF, false);
+                host.fill(
+                    event.batch,
+                    [settings_x, y - 7.0, row_w, 38.0],
+                    0xAA272C46,
+                );
+                host.fill(
+                    event.batch,
+                    [settings_x + 1.0, y - 6.0, row_w - 2.0, 36.0],
+                    0x88343A58,
+                );
+                host.text(
+                    event.batch,
+                    label,
+                    [settings_x + 10.0, y + 5.0],
+                    0xFFEAF0FF,
+                    false,
+                );
             }
-            host.text(event.batch, "Tap a row to toggle or cycle its value", [settings_x, top + panel_h - 38.0], 0xFF9EA7C1, false);
-        } else if let Some((name, description, _group)) = MODULES.get(selected).filter(|m| m.2 == category)
+            host.text(
+                event.batch,
+                "Tap a row to toggle or cycle its value",
+                [settings_x, top + panel_h - 38.0],
+                0xFF9EA7C1,
+                false,
+            );
+        } else if let Some((name, description, _group)) =
+            MODULES.get(selected).filter(|m| m.2 == category)
         {
             host.text(
                 event.batch,
@@ -874,11 +942,51 @@ impl Hooks for HorizonPvpPlus {
         {
             let row = ((mouse_y - body_y - 55.0) / 48.0).floor() as usize;
             match row {
-                0 => host.set_setting(MOD_ID, "show_keystrokes", if Self::setting_enabled(host, "show_keystrokes") { "false" } else { "true" }),
-                1 => host.set_setting(MOD_ID, "show_mouse_buttons", if Self::setting_enabled(host, "show_mouse_buttons") { "false" } else { "true" }),
-                2 => host.set_setting(MOD_ID, "show_cps", if Self::setting_enabled(host, "show_cps") { "false" } else { "true" }),
-                3 => host.set_setting(MOD_ID, "show_fps", if Self::setting(host, "show_fps", "false") == "true" { "false" } else { "true" }),
-                4 => host.set_setting(MOD_ID, "performance_mode", if Self::setting(host, "performance_mode", "false") == "true" { "false" } else { "true" }),
+                0 => host.set_setting(
+                    MOD_ID,
+                    "show_keystrokes",
+                    if Self::setting_enabled(host, "show_keystrokes") {
+                        "false"
+                    } else {
+                        "true"
+                    },
+                ),
+                1 => host.set_setting(
+                    MOD_ID,
+                    "show_mouse_buttons",
+                    if Self::setting_enabled(host, "show_mouse_buttons") {
+                        "false"
+                    } else {
+                        "true"
+                    },
+                ),
+                2 => host.set_setting(
+                    MOD_ID,
+                    "show_cps",
+                    if Self::setting_enabled(host, "show_cps") {
+                        "false"
+                    } else {
+                        "true"
+                    },
+                ),
+                3 => host.set_setting(
+                    MOD_ID,
+                    "show_fps",
+                    if Self::setting(host, "show_fps", "false") == "true" {
+                        "false"
+                    } else {
+                        "true"
+                    },
+                ),
+                4 => host.set_setting(
+                    MOD_ID,
+                    "performance_mode",
+                    if Self::setting(host, "performance_mode", "false") == "true" {
+                        "false"
+                    } else {
+                        "true"
+                    },
+                ),
                 5 => {
                     let next = match Self::hud_position(host) {
                         "Top Left" => "Top Center",
