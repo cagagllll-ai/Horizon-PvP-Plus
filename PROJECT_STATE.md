@@ -1,7 +1,7 @@
 # Horizon PvP+ — Project State
 
 ## Current revision
-- **v0.1.4 · Revision 6 — Module Toggles**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
+- **v0.1.4 · Revision 6 — Module Toggles**. Every published build revision increments the artifact filename suffix (`_revN`) and visible Mods-list title. Bump the native bundle, mixin and Cargo versions when the semantic version changes; keep the revision suffix separate. Include a short revision codename in the visible title and changelog.
 
 ## Product
 A unified, modular client-side enhancement suite for Horizon Android. Use original Horizon PvP+ branding; the supplied discontinued-client image is a design reference only.
