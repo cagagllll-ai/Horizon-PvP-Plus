@@ -28,11 +28,12 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Keystrokes HUD for W/A/S/D/Space using local input events.
 - LMB/RMB pressed-state indicators and rolling one-second CPS counts.
 - Optional rolling one-second FPS counter.
+- Optional coordinates HUD and eight-way direction compass based on the client camera snapshot; both have Client Settings toggles.
 - Interactive Client Settings page: keystrokes, mouse buttons, CPS, FPS, Performance Mode and HUD position controls.
 - Performance Mode skips this mod's decorative glow/reflection work only. It does not change Minecraft's renderer, shader workload or guarantee 70 FPS.
 
 ## Still planned / unverified
-- The remaining catalog entries (custom crosshair, hit feedback, sprint/sneak, armor, potion, hitboxes, damage indicators, coordinates, compass, ping and profiles) are not implemented gameplay/HUD modules. Their menu entries remain placeholders.
+- The remaining catalog entries (custom crosshair, hit feedback, sprint/sneak, armor, potion, hitboxes, damage indicators, ping and profiles) are not implemented gameplay/HUD modules. Their menu entries remain placeholders.
 - No module search, module-list scrolling or persistent profiles. The menu window has a session-only header drag offset.
 - The earlier user test showed `Unknown or incomplete command` for `/horizonpvp`. It is not yet proven whether the cause was a missing/incorrect native build selection or hook registration/dispatch.
 - Need to verify the launcher's Native build status for the selected instance, successful Compile result, and that the selected instance contains `horizon_pvp_plus`.
@@ -40,7 +41,7 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Do not infer that a Mods row marked ACTIVE means the selected game instance is running the compiled native build.
 
 ## Revision history
-- `v0.1.4 Revision 1 — Mobile UI & Input Polish`: touch-sized Client Settings layout and matching hitboxes, pass-through for unhandled/non-left screen clicks, larger aligned W/A/S/D/SPACE/SHIFT/CTRL glass keycaps, and corrected mobile settings overlap. Package workflow passed for `65e5149`; final API validation after the last source edit is pending.
+- `v0.1.4 Revision 1 — Mobile UI & Input Polish`: touch-sized Client Settings layout and matching hitboxes, pass-through for unhandled/non-left screen clicks, larger aligned W/A/S/D/SPACE/SHIFT/CTRL glass keycaps, coordinates and eight-way compass HUD modules, and corrected mobile settings overlap. Package workflow passed for earlier v0.1.4 source; the final API check after the last source edit is pending.
 - `v0.1.4 Revision 1 — Mobile UI & Input Polish`: touch-sized Client Settings layout, non-left/outside click passthrough, larger aligned glass keystrokes panel; source and package checks pending.
 - `v0.1.3 Revision 1 — Keybind & Settings`: corrected key tuple order, interactive client settings, HUD alignment correction and revisioned bundle name. Requires fresh Horizon native compile and device verification.
 - `v0.1.1 — Touch Access`: version bump across package metadata and visible Mods title; includes the touch-launch settings action. Requires a fresh Horizon native compile and device verification.
