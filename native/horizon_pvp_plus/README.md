@@ -1,8 +1,8 @@
 # Horizon PvP+ native prototype
 
-**Current release: v0.1.4 · Revision 6 — Module Toggles**
+**Current release: v0.1.4 · Revision 7 — Search Fix**
 
-**Bundle filename:** `Horizon-PvP-Plus_v0.1.4_rev6.hnmod`
+**Bundle filename:** `Horizon-PvP-Plus_v0.1.4_rev7.hnmod`
 
 This is the first native trait-mod prototype for the unified Horizon PvP+ client.
 
@@ -12,7 +12,7 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Native standalone-screen hook API: 111
 - Mod id: `horizon_pvp_plus`
 
-## Revision 6 (v0.1.4) — Module Toggles
+## Revision 7 (v0.1.4) — Search Fix
 - Corrected native key tuple order to `[name, label, default]`; the previous release reversed the label and default key. Right Ctrl is now the actual default value.
 - Added HUD position presets: Top Left, Top Center and Top Right.
 - Split LMB and RMB into independent pressed-state tiles with independent CPS counts.
@@ -23,6 +23,7 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Added a built-in touch QWERTY keyboard (letter keys, delete and clear) so Android users can search without opening the system keyboard.
 - Improved virtual-keyboard hitboxes so taps outside the keyboard dismiss it instead of being swallowed.
 - Added a dedicated Mouse Buttons module and enable/disable controls directly on implemented module detail panels.
+- Made module filtering case-insensitive and removed a release-only unused test helper.
 - Corrected Top Center placement to center the complete HUD panel.
 - Made the Client Settings panel use a compact two-column mobile layout with tighter row spacing and matching touch hitboxes.
 - Allowed non-left mouse input and clicks outside custom controls to pass through to the underlying screen instead of swallowing them.
