@@ -275,11 +275,7 @@ impl HorizonPvpPlus {
             for (i, label) in rows.iter().enumerate() {
                 let y = body_y + 62.0 + i as f32 * 48.0;
                 let row_w = (panel_w - nav_w - list_w - 66.0).max(90.0);
-                host.fill(
-                    event.batch,
-                    [settings_x, y - 7.0, row_w, 38.0],
-                    0xAA272C46,
-                );
+                host.fill(event.batch, [settings_x, y - 7.0, row_w, 38.0], 0xAA272C46);
                 host.fill(
                     event.batch,
                     [settings_x + 1.0, y - 6.0, row_w - 2.0, 36.0],
