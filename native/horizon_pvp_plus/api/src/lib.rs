@@ -110,7 +110,7 @@ impl HorizonPvpPlus {
         );
         host.text(
             event.batch,
-            "ONE CLIENT. YOUR MODULES.",
+            "v0.1.4  /  MOBILE CLIENT",
             [left + 180.0, top + 18.0],
             0xFFB8C5F5,
             false,
@@ -455,14 +455,14 @@ impl HorizonPvpPlus {
             (phase.sin() + 1.0) * 0.5
         };
         if Self::setting_enabled(host, "show_keystrokes") {
-            let (x, y) = Self::hud_place(event, position, 112.0, 91.0);
+            let (x, y) = Self::hud_place(event, position, 132.0, 110.0);
             // Translucent glass panel with a quiet violet edge and soft top reflection.
             if performance_mode {
-                host.fill(event.batch, [x, y, 112.0, 91.0], 0x68101828);
+                host.fill(event.batch, [x, y, 132.0, 110.0], 0x68101828);
             } else {
-                host.fill(event.batch, [x - 1.0, y - 1.0, 114.0, 93.0], 0x665F57A8);
+                host.fill(event.batch, [x - 1.0, y - 1.0, 134.0, 112.0], 0x665F57A8);
                 host.fill(event.batch, [x, y, 112.0, 91.0], 0x68101828);
-                host.fill(event.batch, [x + 1.0, y + 1.0, 110.0, 1.0], 0x38FFFFFF);
+                host.fill(event.batch, [x + 1.0, y + 1.0, 130.0, 1.0], 0x38FFFFFF);
                 host.fill(event.batch, [x, y, 112.0, 1.0], 0x887F70D8);
             }
             host.text(
@@ -473,9 +473,9 @@ impl HorizonPvpPlus {
                 true,
             );
 
-            let key_w = 22.0;
-            let gap = 3.0;
-            let start_x = x + 20.0;
+            let key_w = 24.0;
+            let gap = 4.0;
+            let start_x = x + 28.0;
             let top_y = y + 21.0;
             self.draw_key(
                 host,
@@ -493,7 +493,7 @@ impl HorizonPvpPlus {
                 event.batch,
                 "A",
                 start_x,
-                top_y + key_w,
+                top_y + 26.0,
                 key_w,
                 KEY_A.load(Ordering::Relaxed),
                 pulse,
@@ -525,9 +525,9 @@ impl HorizonPvpPlus {
                 host,
                 event.batch,
                 "SPACE",
-                x + 7.0,
-                y + 70.0,
-                62.0,
+                x + 6.0,
+                y + 85.0,
+                54.0,
                 KEY_SPACE.load(Ordering::Relaxed),
                 pulse,
                 performance_mode,
@@ -536,9 +536,9 @@ impl HorizonPvpPlus {
                 host,
                 event.batch,
                 "SHIFT",
-                x + 72.0,
-                y + 70.0,
-                34.0,
+                x + 64.0,
+                y + 85.0,
+                31.0,
                 KEY_SHIFT.load(Ordering::Relaxed),
                 pulse,
                 performance_mode,
@@ -547,9 +547,9 @@ impl HorizonPvpPlus {
                 host,
                 event.batch,
                 "CTRL",
-                x + 72.0,
-                y + 46.0,
-                34.0,
+                x + 99.0,
+                y + 85.0,
+                27.0,
                 KEY_CTRL.load(Ordering::Relaxed),
                 pulse,
                 performance_mode,
@@ -871,7 +871,7 @@ impl Hooks for HorizonPvpPlus {
             return Flow::Continue;
         }
         if event.button != 0 {
-            return Flow::Cancel;
+            return Flow::Continue;
         }
 
         let [mouse_x, mouse_y] = event.screen.mouse;
@@ -1014,7 +1014,7 @@ impl Hooks for HorizonPvpPlus {
             return Flow::Cancel;
         }
 
-        Flow::Cancel
+        Flow::Continue
     }
 }
 
