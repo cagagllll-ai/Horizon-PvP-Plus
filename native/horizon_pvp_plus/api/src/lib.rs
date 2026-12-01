@@ -183,7 +183,7 @@ impl HorizonPvpPlus {
         let category = CATEGORY.load(Ordering::Relaxed);
         let mut row = 0usize;
         for (index, (name, description, group)) in MODULES.iter().enumerate() {
-            if *group != category {
+            if *group != category || (category == 6 && panel_w < 500.0) {
                 continue;
             }
             let y = body_y + 42.0 + row as f32 * 58.0;
@@ -1011,7 +1011,8 @@ impl Hooks for HorizonPvpPlus {
             return Flow::Cancel;
         }
 
-        if mouse_x >= left + nav_w + 24.0
+        if !(CATEGORY.load(Ordering::Relaxed) == 6 && panel_w < 500.0)
+            && mouse_x >= left + nav_w + 24.0
             && mouse_x <= left + nav_w + list_w + 12.0
             && mouse_y >= body_y + 34.0
             && mouse_y <= body_y + 34.0 + MODULES.len() as f32 * 58.0
