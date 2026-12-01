@@ -1100,7 +1100,7 @@ impl Hooks for HorizonPvpPlus {
 
 #[cfg(test)]
 mod tests {
-    use super::{CATEGORIES, MODULES, is_right_ctrl_press};
+    use super::{CATEGORIES, HorizonPvpPlus, MODULES, is_right_ctrl_press};
 
     #[test]
     fn right_control_toggle_requires_exact_key_and_key_down() {
@@ -1108,6 +1108,15 @@ mod tests {
         assert!(!is_right_ctrl_press("key.keyboard.right.control", false));
         assert!(!is_right_ctrl_press("key.keyboard.left.control", true));
         assert!(!is_right_ctrl_press("key.keyboard.right.alt", true));
+    }
+
+    #[test]
+    fn compass_heading_maps_minecraft_yaw_to_cardinal_directions() {
+        assert_eq!(HorizonPvpPlus::compass_direction(0.0), "S");
+        assert_eq!(HorizonPvpPlus::compass_direction(90.0), "W");
+        assert_eq!(HorizonPvpPlus::compass_direction(180.0), "N");
+        assert_eq!(HorizonPvpPlus::compass_direction(270.0), "E");
+        assert_eq!(HorizonPvpPlus::compass_direction(-90.0), "E");
     }
 
     #[test]
