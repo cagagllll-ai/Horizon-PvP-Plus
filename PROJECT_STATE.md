@@ -1,7 +1,7 @@
 # Horizon PvP+ — Project State
 
 ## Current revision
-- **v0.1.3 · Revision 1 — Keybind & Settings**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
+- **v0.1.4 · Revision 1 — Mobile UI & Input Polish**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
 
 ## Product
 A unified, modular client-side enhancement suite for Horizon Android. Use original Horizon PvP+ branding; the supplied discontinued-client image is a design reference only.
@@ -13,7 +13,7 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Horizon source pin: `GoyDevv/Horizon-Android@f1a105d2745a866fe287a8159738c0a20421f772`.
 - Native hook API requirement: 111.
 - Project repository: `cagagllll-ai/Horizon-PvP-Plus`, branch `main`.
-- Latest reviewed native source commit: pending v0.1.3 CI.
+- Latest reviewed native source commit: `0fcb4f5` (menu input and mobile layout adjustments); version metadata updated in the following commits.
 
 ## Architecture
 - Supported implementation is a native Rust trait mod / mixin bundle built by Horizon. The legacy `horizon-mod-sdk` WASM route is not the production path.
@@ -33,13 +33,14 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 
 ## Still planned / unverified
 - The remaining catalog entries (custom crosshair, hit feedback, sprint/sneak, armor, potion, hitboxes, damage indicators, coordinates, compass, ping and profiles) are not implemented gameplay/HUD modules. Their menu entries remain placeholders.
-- No module search, module-list scrolling, draggable window or persistent profiles.
+- No module search, module-list scrolling or persistent profiles. The menu window has a session-only header drag offset.
 - The earlier user test showed `Unknown or incomplete command` for `/horizonpvp`. It is not yet proven whether the cause was a missing/incorrect native build selection or hook registration/dispatch.
 - Need to verify the launcher's Native build status for the selected instance, successful Compile result, and that the selected instance contains `horizon_pvp_plus`.
 - Need on-device tests for Right Ctrl, command registration, screen render/taps, Escape/back, rotation, HUD alignment, keyboard/IME and sustained performance.
 - Do not infer that a Mods row marked ACTIVE means the selected game instance is running the compiled native build.
 
 ## Revision history
+- `v0.1.4 Revision 1 — Mobile UI & Input Polish`: touch-sized Client Settings layout, non-left/outside click passthrough, larger aligned glass keystrokes panel; source and package checks pending.
 - `v0.1.3 Revision 1 — Keybind & Settings`: corrected key tuple order, interactive client settings, HUD alignment correction and revisioned bundle name. Requires fresh Horizon native compile and device verification.
 - `v0.1.1 — Touch Access`: version bump across package metadata and visible Mods title; includes the touch-launch settings action. Requires a fresh Horizon native compile and device verification.
 
