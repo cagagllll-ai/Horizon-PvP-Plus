@@ -343,9 +343,14 @@ impl HorizonPvpPlus {
                 [settings_x, body_y + 112.0, 190.0, 32.0],
                 0xFF3C405A,
             );
+            let status = if selected == 9 || selected == 10 {
+                "SOURCE IMPLEMENTED — DEVICE TEST PENDING"
+            } else {
+                "PLANNED — NOT ACTIVE"
+            };
             host.text(
                 event.batch,
-                "PLANNED — NOT ACTIVE",
+                status,
                 [settings_x + 10.0, body_y + 122.0],
                 0xFFFFFFFF,
                 false,
