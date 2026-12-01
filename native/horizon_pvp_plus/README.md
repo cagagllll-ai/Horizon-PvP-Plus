@@ -1,6 +1,6 @@
 # Horizon PvP+ native prototype
 
-**Current release: v0.1.4 · Revision 3 — Mobile UI & Input Polish**
+**Current release: v0.1.4 · Revision 3 — Search & Scroll**
 
 **Bundle filename:** `Horizon-PvP-Plus_v0.1.4_rev3.hnmod`
 
@@ -12,14 +12,15 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Native standalone-screen hook API: 111
 - Mod id: `horizon_pvp_plus`
 
-## Revision 3 (v0.1.4) — Mobile UI & Input Polish
+## Revision 3 (v0.1.4) — Search & Scroll
 - Corrected native key tuple order to `[name, label, default]`; the previous release reversed the label and default key. Right Ctrl is now the actual default value.
 - Added HUD position presets: Top Left, Top Center and Top Right.
 - Split LMB and RMB into independent pressed-state tiles with independent CPS counts.
 - Added Shift and Ctrl key indicators.
 - Added drag-to-reposition for the client window (position applies on release).
 - Added an interactive Client Settings panel with toggles for keystrokes, mouse buttons, CPS, FPS, Performance Mode, coordinates and compass, plus HUD position cycling.
-- Added a searchable module list (keyboard text input, Backspace and clear control) and wheel scrolling for long module lists.\n- Corrected Top Center placement to center the complete HUD panel.
+- Added a searchable module list (keyboard text input, Backspace and clear control) and wheel scrolling for long module lists.
+- Corrected Top Center placement to center the complete HUD panel.
 - Made the Client Settings panel use a compact two-column mobile layout with tighter row spacing and matching touch hitboxes.
 - Allowed non-left mouse input and clicks outside custom controls to pass through to the underlying screen instead of swallowing them.
 - Rebuilt the keystrokes overlay as a larger glass panel with aligned W/A/S/D keycaps and a separate bottom row for SPACE, SHIFT and CTRL.
@@ -40,7 +41,7 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 ## Not implemented / not verified
 - The remaining catalog entries are UI placeholders, not working modules.
 - No coordinates, ping, armor, potion, hitbox, damage-indicator or custom-crosshair feature yet.
-- No search, module-list scrolling, or verified persistent profile system. The menu window can be dragged by its header, but its offset is session-only.
+- No persistent profile system yet. Search text entry currently requires a keyboard; API 111 exposes character input but no supported request to open Android's soft keyboard. The menu window can be dragged by its header, but its offset is session-only.
 - Android screen open, touch, rotation, Escape/back and Right Ctrl behavior still require testing on the exact installed Horizon build. CI is not device validation.
 
 ## Native-code warning
