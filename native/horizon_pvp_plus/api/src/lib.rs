@@ -1308,6 +1308,7 @@ impl Hooks for HorizonPvpPlus {
         let nav_w = if panel_w < 500.0 { 90.0 } else { 142.0 };
         let list_w = if panel_w < 500.0 { 125.0 } else { 226.0 };
         let body_y = top + 60.0;
+        let body_h = panel_h - 74.0;
 
         if mouse_x >= left + 12.0
             && mouse_x <= left + panel_w - 48.0
