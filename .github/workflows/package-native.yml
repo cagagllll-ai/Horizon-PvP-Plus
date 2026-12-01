@@ -31,7 +31,7 @@ jobs:
       - name: Upload .hnmod artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Horizon-PvP-Plus_v0.1.4_rev1
-          path: dist/Horizon-PvP-Plus_v0.1.4_rev1.hnmod
+          name: Horizon-PvP-Plus_v0.1.4_rev2
+          path: dist/Horizon-PvP-Plus_v0.1.4_rev2.hnmod
           if-no-files-found: error
           retention-days: 14
