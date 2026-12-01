@@ -31,12 +31,12 @@ Read these files in this order:
 - CI proves source compilation/tests and archive packaging only. It does not prove Horizon's Android build service succeeded, that the active game instance contains the native library, or that hooks/UI work on the user's device.
 - The user's previously reported launcher build was Horizon Android `1.0.1-dev.119`; confirm the actual installed build before relying on runtime behavior.
 
-## Current revision: `v0.1.4 Revision 4 — Touch Search`. Bundle filename: `Horizon-PvP-Plus_v0.1.4_rev4.hnmod`.
+## Current revision: `v0.1.4 Revision 5 — Touch Search Polish`. Bundle filename: `Horizon-PvP-Plus_v0.1.4_rev5.hnmod`.
 - Fixed screen-click handling so non-left buttons and unhandled clicks are not swallowed by the custom UI.
 - Added a compact mobile Client Settings layout and moved the settings controls into the available main column; hid overlapping inactive Client catalog rows on narrow screens.
 - Added opt-in coordinates and eight-way direction compass HUD modules using the pinned API's client camera snapshot, with settings toggles.
 - Increased the keystrokes HUD panel to 132x110 GUI units and aligned W/A/S/D with SPACE/SHIFT/CTRL on a separate bottom row.
-- Revision 4 adds an in-menu QWERTY touch keyboard for module search (letters, delete and clear), in addition to physical-keyboard input and scroll-wheel module navigation. Package and API validation for revision 4 are pending. Do not treat the source bundle as a compiled Android library. This package is a source bundle, not a compiled Android library.
+- Revision 5 adds an in-menu QWERTY touch keyboard for module search (letters, delete and clear), physical-keyboard input, scroll-wheel module navigation, and hitboxes that allow taps outside the keyboard to dismiss it. Package and API validation for revision 5 are pending. Do not treat the source bundle as a compiled Android library. This package is a source bundle, not a compiled Android library.
 
 ## Remaining work — do not redo completed items
 
