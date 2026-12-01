@@ -566,13 +566,15 @@ impl HorizonPvpPlus {
                 34.0,
             );
         }
-        host.text(
-            event.batch,
-            "Drag the header to move  |  Right Ctrl toggles the menu",
-            [left + 18.0, top + panel_h - 18.0],
-            0xFF9EA7C1,
-            false,
-        );
+        if !SEARCH_FOCUSED.load(Ordering::Relaxed) {
+            host.text(
+                event.batch,
+                "Drag the header to move  |  Right Ctrl toggles the menu",
+                [left + 18.0, top + panel_h - 18.0],
+                0xFF9EA7C1,
+                false,
+            );
+        }
     }
 
     fn setting(host: &dyn Host, key: &str, default: &str) -> String {
@@ -1066,6 +1068,7 @@ impl Hooks for HorizonPvpPlus {
         let open_key = host.mod_key(MOD_ID, "open_menu", "key.keyboard.right.control");
         if event.key == open_key && pressed {
             if host.mod_screen() == Some(MOD_ID) {
+                SEARCH_FOCUSED.store(false, Ordering::Relaxed);
                 host.mod_screen_close(MOD_ID);
             } else {
                 let _ = host.mod_screen_open(MOD_ID);
@@ -1196,6 +1199,9 @@ impl Hooks for HorizonPvpPlus {
         if host.mod_screen() != Some(MOD_ID) {
             return Flow::Continue;
         }
+        if SEARCH_FOCUSED.load(Ordering::Relaxed) {
+            return Flow::Continue;
+        }
         let rect = event.screen.rect;
         let width = rect[2].max(1.0);
         let height = rect[3].max(1.0);
@@ -1322,6 +1328,7 @@ impl Hooks for HorizonPvpPlus {
             && mouse_y >= top + 8.0
             && mouse_y <= top + 42.0
         {
+            SEARCH_FOCUSED.store(false, Ordering::Relaxed);
             CLOSE_REQUESTED.store(true, Ordering::Relaxed);
             return Flow::Cancel;
         }
@@ -1341,21 +1348,30 @@ impl Hooks for HorizonPvpPlus {
             if let Some(row) = row {
                 let label = if row == 0 {
                     let index = ((mouse_x - keyboard_x - 7.0) / 30.0).floor() as isize;
-                    if (0..10).contains(&index) && mouse_x >= keyboard_x + 7.0 + index as f32 * 30.0 {
+                    if (0..10).contains(&index)
+                        && mouse_x >= keyboard_x + 7.0 + index as f32 * 30.0
+                        && mouse_x <= keyboard_x + 33.0 + index as f32 * 30.0
+                    {
                         Some(["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"][index as usize])
                     } else {
                         None
                     }
                 } else if row == 1 {
                     let index = ((mouse_x - keyboard_x - 22.0) / 30.0).floor() as isize;
-                    if (0..9).contains(&index) && mouse_x >= keyboard_x + 22.0 + index as f32 * 30.0 {
+                    if (0..9).contains(&index)
+                        && mouse_x >= keyboard_x + 22.0 + index as f32 * 30.0
+                        && mouse_x <= keyboard_x + 48.0 + index as f32 * 30.0
+                    {
                         Some(["A", "S", "D", "F", "G", "H", "J", "K", "L"][index as usize])
                     } else {
                         None
                     }
                 } else {
                     let index = ((mouse_x - keyboard_x - 16.0) / 30.0).floor() as isize;
-                    if (0..7).contains(&index) && mouse_x >= keyboard_x + 16.0 + index as f32 * 30.0 {
+                    if (0..7).contains(&index)
+                        && mouse_x >= keyboard_x + 16.0 + index as f32 * 30.0
+                        && mouse_x <= keyboard_x + 42.0 + index as f32 * 30.0
+                    {
                         Some(["Z", "X", "C", "V", "B", "N", "M"][index as usize])
                     } else if mouse_x >= keyboard_x + 226.0 && mouse_x <= keyboard_x + 260.0 {
                         Some("DEL")
