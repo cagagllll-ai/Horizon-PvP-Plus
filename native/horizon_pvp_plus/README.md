@@ -17,7 +17,8 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Added HUD position presets: Top Left, Top Center and Top Right.
 - Split LMB and RMB into independent pressed-state tiles with independent CPS counts.
 - Added Shift and Ctrl key indicators.
-- Added drag-to-reposition for the client window (position applies on release).\n- Added an interactive Client Settings panel with toggles for keystrokes, mouse buttons, CPS, FPS and Performance Mode, plus HUD position cycling.\n- Corrected Top Center placement to center the complete HUD panel.
+- Added drag-to-reposition for the client window (position applies on release).
+- Added an interactive Client Settings panel with toggles for keystrokes, mouse buttons, CPS, FPS and Performance Mode, plus HUD position cycling.\n- Corrected Top Center placement to center the complete HUD panel.
 - Made the Client Settings panel use a compact two-column mobile layout with tighter row spacing and matching touch hitboxes.
 - Allowed non-left mouse input and clicks outside custom controls to pass through to the underlying screen instead of swallowing them.
 - Rebuilt the keystrokes overlay as a larger glass panel with aligned W/A/S/D keycaps and a separate bottom row for SPACE, SHIFT and CTRL.
