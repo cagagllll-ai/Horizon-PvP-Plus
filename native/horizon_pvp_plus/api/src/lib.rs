@@ -1063,7 +1063,10 @@ impl Hooks for HorizonPvpPlus {
                 .map(|value| value.to_lowercase())
                 .unwrap_or_default();
             let filtered = Self::filtered_modules(CATEGORY.load(Ordering::Relaxed), &query);
-            SELECTED_MODULE.store(filtered.first().copied().unwrap_or(usize::MAX), Ordering::Relaxed);
+            SELECTED_MODULE.store(
+                    filtered.first().copied().unwrap_or(usize::MAX),
+                    Ordering::Relaxed,
+                );
             MODULE_SCROLL.store(0, Ordering::Relaxed);
         }
         Flow::Cancel
@@ -1222,7 +1225,10 @@ impl Hooks for HorizonPvpPlus {
                     .map(|value| value.to_lowercase())
                     .unwrap_or_default();
                 let filtered = Self::filtered_modules(row, &query);
-                SELECTED_MODULE.store(filtered.first().copied().unwrap_or(usize::MAX), Ordering::Relaxed);
+                SELECTED_MODULE.store(
+                    filtered.first().copied().unwrap_or(usize::MAX),
+                    Ordering::Relaxed,
+                );
             }
             return Flow::Cancel;
         }
@@ -1238,7 +1244,10 @@ impl Hooks for HorizonPvpPlus {
                     query.clear();
                 }
                 let filtered = Self::filtered_modules(CATEGORY.load(Ordering::Relaxed), "");
-                SELECTED_MODULE.store(filtered.first().copied().unwrap_or(usize::MAX), Ordering::Relaxed);
+                SELECTED_MODULE.store(
+                    filtered.first().copied().unwrap_or(usize::MAX),
+                    Ordering::Relaxed,
+                );
                 MODULE_SCROLL.store(0, Ordering::Relaxed);
                 SEARCH_FOCUSED.store(false, Ordering::Relaxed);
             } else {
