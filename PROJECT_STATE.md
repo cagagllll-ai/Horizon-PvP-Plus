@@ -1,7 +1,7 @@
 # Horizon PvP+ — Project State
 
 ## Current revision
-- **v0.1.4 · Revision 6 — Module Toggles**. Every published build revision increments the artifact filename suffix (`_revN`) and visible Mods-list title. Bump the native bundle, mixin and Cargo versions when the semantic version changes; keep the revision suffix separate. Include a short revision codename in the visible title and changelog.
+- **v0.1.4 · Revision 7 — Search Fix**. Every published build revision increments the artifact filename suffix (`_revN`) and visible Mods-list title. Bump the native bundle, mixin and Cargo versions when the semantic version changes; keep the revision suffix separate. Include a short revision codename in the visible title and changelog.
 
 ## Product
 A unified, modular client-side enhancement suite for Horizon Android. Use original Horizon PvP+ branding; the supplied discontinued-client image is a design reference only.
@@ -41,7 +41,7 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Do not infer that a Mods row marked ACTIVE means the selected game instance is running the compiled native build.
 
 ## Revision history
-- `v0.1.4 Revision 6 — Module Toggles`: adds Mouse Buttons as a first-class module and direct enable/disable controls on implemented module detail panels. The touch QWERTY search keyboard, scroll-wheel module navigation and mobile Client Settings remain included. Package/API validation for this revision is pending.
+- `v0.1.4 Revision 7 — Search Fix`: retains the Mouse Buttons module and direct detail toggles; fixes case-insensitive search helper behavior and removes a test-only warning. Touch QWERTY search, scroll-wheel navigation and mobile Client Settings remain included. Package/API validation is pending.
 - `v0.1.3 Revision 1 — Keybind & Settings`: corrected key tuple order, interactive client settings, HUD alignment correction and revisioned bundle name. Requires fresh Horizon native compile and device verification.
 - `v0.1.1 — Touch Access`: version bump across package metadata and visible Mods title; includes the touch-launch settings action. Requires a fresh Horizon native compile and device verification.
 
