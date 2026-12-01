@@ -35,8 +35,8 @@ This is the intended unified catalog. Entries describe planned client-side featu
 
 | Module | Intended behavior | Constraints |
 |---|---|---|
-| Coordinates | Display position and facing | Read-only |
-| Direction Compass | Cardinal/intercardinal heading indicator | Read-only |
+| Coordinates | Display position and facing | Source implemented using the client camera snapshot; device verification pending; read-only |
+| Direction Compass | Cardinal/intercardinal heading indicator | Source implemented using camera yaw; device verification pending; read-only |
 
 ## Misc
 
