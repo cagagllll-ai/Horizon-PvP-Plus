@@ -1,8 +1,8 @@
 # Horizon PvP+ native prototype
 
-**Current release: v0.1.4 · Revision 1 — Mobile UI & Input Polish**
+**Current release: v0.1.4 · Revision 2 — Mobile UI & Input Polish**
 
-**Bundle filename:** `Horizon-PvP-Plus_v0.1.4_rev1.hnmod`
+**Bundle filename:** `Horizon-PvP-Plus_v0.1.4_rev2.hnmod`
 
 This is the first native trait-mod prototype for the unified Horizon PvP+ client.
 
@@ -12,7 +12,7 @@ This is the first native trait-mod prototype for the unified Horizon PvP+ client
 - Native standalone-screen hook API: 111
 - Mod id: `horizon_pvp_plus`
 
-## Revision 1 (v0.1.4) — Mobile UI & Input Polish
+## Revision 2 (v0.1.4) — Mobile UI & Input Polish
 - Corrected native key tuple order to `[name, label, default]`; the previous release reversed the label and default key. Right Ctrl is now the actual default value.
 - Added HUD position presets: Top Left, Top Center and Top Right.
 - Split LMB and RMB into independent pressed-state tiles with independent CPS counts.
