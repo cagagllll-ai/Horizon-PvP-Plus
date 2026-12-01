@@ -18,7 +18,7 @@ Read these files in this order:
 - Product: Horizon PvP+, a unified native client-side enhancement suite for Horizon Android.
 - Target Horizon source: GoyDevv/Horizon-Android at `f1a105d2745a866fe287a8159738c0a20421f772`.
 - Native bundle: `native/horizon_pvp_plus/`, mod ID `horizon_pvp_plus`, hook API requirement 111.
-- Latest reviewed source commit: `4dabc3d28dfce998dfb2b98ed6ffc9cbb1474134`.
+- Latest source commit: `02309fe978efd4465b0acd5f1fc5f65e3c58b620` (v0.1.4 mobile UI follow-up).
 - The source includes a mod-owned glass-style screen, category/module navigation, Escape/X close, a `/horizonpvp` command route, and a Right Ctrl key-down toggle using API 111 `Hooks::key`.
 - The user previously reported `/horizonpvp` as "Unknown or incomplete command". That runtime issue is not proven resolved until the correct compiled native build is selected and the hook is tested on-device.
 - Source-implemented HUD features: keystrokes (W/A/S/D/Space), local LMB/RMB pressed indicators, rolling one-second CPS, and an optional rolling one-second FPS counter.
@@ -30,6 +30,12 @@ Read these files in this order:
 - Latest source bundle package run `46498347905` passed and uploaded artifact `horizon-pvp-plus-hnmod`.
 - CI proves source compilation/tests and archive packaging only. It does not prove Horizon's Android build service succeeded, that the active game instance contains the native library, or that hooks/UI work on the user's device.
 - The user's previously reported launcher build was Horizon Android `1.0.1-dev.119`; confirm the actual installed build before relying on runtime behavior.
+
+## Current revision: `v0.1.4 Revision 1 — Mobile UI & Input Polish`. Bundle filename: `Horizon-PvP-Plus_v0.1.4_rev1.hnmod`.
+- Fixed screen-click handling so non-left buttons and unhandled clicks are not swallowed by the custom UI.
+- Added a compact mobile Client Settings layout and moved the settings controls into the available main column; hid overlapping inactive Client catalog rows on narrow screens.
+- Increased the keystrokes HUD panel to 132x110 GUI units and aligned W/A/S/D with SPACE/SHIFT/CTRL on a separate bottom row.
+- Package workflow for commit `65e5149` passed and uploaded `Horizon-PvP-Plus_v0.1.4_rev1`; API validation for the final source commit is still pending. This package is a source bundle, not a compiled Android library.
 
 ## Remaining work — do not redo completed items
 
