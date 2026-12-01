@@ -27,7 +27,7 @@ Read these files in this order:
 - Command handling returns `Flow::Continue` when the screen cannot be opened instead of silently consuming the command.
 - The Right Ctrl hook is global and not cancellable. Do not claim it consumes the key or cannot conflict with vanilla key mappings.
 - Latest native API CI run `46498347830` passed formatting, metadata validation, `cargo check`, and crate tests.
-- Latest revision 6 package run `46578175938` passed and uploaded artifact `Horizon-PvP-Plus_v0.1.4_rev6` (artifact ID `15453487430`). API validation run `46578175836` is in progress.
+- Latest revision 7 package run `46578611862` passed and uploaded artifact `Horizon-PvP-Plus_v0.1.4_rev7` (artifact ID `15453054370`). API validation run `46578611839` is in progress.
 - CI proves source compilation/tests and archive packaging only. It does not prove Horizon's Android build service succeeded, that the active game instance contains the native library, or that hooks/UI work on the user's device.
 - The user's previously reported launcher build was Horizon Android `1.0.1-dev.119`; confirm the actual installed build before relying on runtime behavior.
 
