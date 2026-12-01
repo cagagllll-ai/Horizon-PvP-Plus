@@ -18,7 +18,7 @@ Read these files in this order:
 - Product: Horizon PvP+, a unified native client-side enhancement suite for Horizon Android.
 - Target Horizon source: GoyDevv/Horizon-Android at `f1a105d2745a866fe287a8159738c0a20421f772`.
 - Native bundle: `native/horizon_pvp_plus/`, mod ID `horizon_pvp_plus`, hook API requirement 111.
-- Latest source commit: `f6c1a1ddd2b709d9f644ebef021d57b5cb9c1376` (v0.1.4 revision 3, searchable and scrollable module list).
+- Latest source commit: `f1cab61bc06fe849293cf17c357a12a857e64b40` (v0.1.4 revision 3, formatted search and scroll hooks).
 - The source includes a mod-owned glass-style screen, category/module navigation, Escape/X close, a `/horizonpvp` command route, and a Right Ctrl key-down toggle using API 111 `Hooks::key`.
 - The user previously reported `/horizonpvp` as "Unknown or incomplete command". That runtime issue is not proven resolved until the correct compiled native build is selected and the hook is tested on-device.
 - Source-implemented HUD features: keystrokes (W/A/S/D/Space), local LMB/RMB pressed indicators, rolling one-second CPS, and an optional rolling one-second FPS counter.
@@ -43,7 +43,7 @@ Read these files in this order:
 1. Help the user review/import the `.hnmod`, accept native-code trust only after explicit approval, compile it through Horizon, and verify the Native build row for the selected instance.
 2. Test menu opening via Right Ctrl and `/horizonpvp`, screen rendering, touch selection, Escape/back, rotation and HUD on the actual device.
 3. Diagnose the command-registration/runtime issue if it persists. Distinguish missing native build/instance selection from hook registration/dispatch.
-4. Improve responsive layout with shared pure layout/hit-test helpers and tests; add scroll only after confirming the relevant hook behavior.
+4. Test the search field with a physical keyboard and confirm whether Android touch gestures dispatch the screen-scroll hook; API 111 has no documented soft-keyboard invocation helper.
 5. Implement additional modules one by one only after verifying the exact pinned API source and adding tests.
 6. Keep all unimplemented entries marked planned. Do not invent APIs, persistent storage, or renderer controls.
 
