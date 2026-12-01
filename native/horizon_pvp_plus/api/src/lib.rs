@@ -1075,9 +1075,13 @@ impl Hooks for HorizonPvpPlus {
         let height = rect[3].max(1.0);
         let panel_w = (width - 32.0).min(820.0).max(1.0);
         let panel_h = (height - 32.0).min(500.0).max(1.0);
-        let left = (rect[0] + (width - panel_w) * 0.5)
+        let (offset_x, offset_y) = (
+            MENU_OFFSET_X.lock().map(|value| *value).unwrap_or(0.0),
+            MENU_OFFSET_Y.lock().map(|value| *value).unwrap_or(0.0),
+        );
+        let left = (rect[0] + (width - panel_w) * 0.5 + offset_x)
             .clamp(rect[0], rect[0] + width - panel_w);
-        let top = (rect[1] + (height - panel_h) * 0.5)
+        let top = (rect[1] + (height - panel_h) * 0.5 + offset_y)
             .clamp(rect[1], rect[1] + height - panel_h);
         let nav_w = if panel_w < 500.0 { 90.0 } else { 142.0 };
         let list_w = if panel_w < 500.0 { 125.0 } else { 226.0 };
