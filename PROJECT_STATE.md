@@ -40,6 +40,7 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Do not infer that a Mods row marked ACTIVE means the selected game instance is running the compiled native build.
 
 ## Revision history
+- `v0.1.4 Revision 1 — Mobile UI & Input Polish`: touch-sized Client Settings layout and matching hitboxes, pass-through for unhandled/non-left screen clicks, larger aligned W/A/S/D/SPACE/SHIFT/CTRL glass keycaps, and corrected mobile settings overlap. Package workflow passed for `65e5149`; final API validation after the last source edit is pending.
 - `v0.1.4 Revision 1 — Mobile UI & Input Polish`: touch-sized Client Settings layout, non-left/outside click passthrough, larger aligned glass keystrokes panel; source and package checks pending.
 - `v0.1.3 Revision 1 — Keybind & Settings`: corrected key tuple order, interactive client settings, HUD alignment correction and revisioned bundle name. Requires fresh Horizon native compile and device verification.
 - `v0.1.1 — Touch Access`: version bump across package metadata and visible Mods title; includes the touch-launch settings action. Requires a fresh Horizon native compile and device verification.
