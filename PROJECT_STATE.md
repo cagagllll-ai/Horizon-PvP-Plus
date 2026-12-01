@@ -1,7 +1,7 @@
 # Horizon PvP+ — Project State
 
 ## Current revision
-- **v0.1.2 — Layout & Controls**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
+- **v0.1.2 · Revision 1 — Layout & Controls**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
 
 ## Product
 A unified, modular client-side enhancement suite for Horizon Android. Use original Horizon PvP+ branding; the supplied discontinued-client image is a design reference only.
@@ -40,7 +40,7 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Do not infer that a Mods row marked ACTIVE means the selected game instance is running the compiled native build.
 
 ## Revision history
-- `v0.1.2 — Layout & Controls`: configurable open-menu key binding, top-only HUD anchors, separate LMB/RMB pressed tiles and CPS counts, Shift/Ctrl keycaps, and drag-to-reposition menu window. Requires fresh Horizon native compile and device verification.
+- `v0.1.2 Revision 1 — Layout & Controls`: configurable open-menu key binding, top-only HUD anchors, separate LMB/RMB pressed tiles and CPS counts, Shift/Ctrl keycaps, and drag-to-reposition menu window. Requires fresh Horizon native compile and device verification.
 - `v0.1.1 — Touch Access`: version bump across package metadata and visible Mods title; includes the touch-launch settings action. Requires a fresh Horizon native compile and device verification.
 
 ## Verification
