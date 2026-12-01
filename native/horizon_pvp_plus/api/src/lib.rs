@@ -614,7 +614,7 @@ impl HorizonPvpPlus {
 
     fn module_enabled(host: &dyn Host, index: usize) -> bool {
         match Self::module_setting(index) {
-            Some("show_fps" | "show_coordinates" | "show_compass") => {
+            Some("show_fps") | Some("show_coordinates") | Some("show_compass") => {
                 Self::setting(host, Self::module_setting(index).unwrap(), "false") == "true"
             }
             Some(key) => Self::setting_enabled(host, key),
@@ -1650,7 +1650,7 @@ mod tests {
 
     #[test]
     fn catalog_entries_have_valid_categories_and_labels() {
-        assert_eq!(MODULES.len(), 15);
+        assert_eq!(MODULES.len(), 16);
         for (name, description, category) in MODULES {
             assert!(!name.trim().is_empty());
             assert!(!description.trim().is_empty());
