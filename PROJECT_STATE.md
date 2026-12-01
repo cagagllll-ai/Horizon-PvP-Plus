@@ -3,6 +3,9 @@
 ## Current revision
 - **v0.1.4 · Revision 7 — Search Fix**. Every published build revision increments the artifact filename suffix (`_revN`) and visible Mods-list title. Bump the native bundle, mixin and Cargo versions when the semantic version changes; keep the revision suffix separate. Include a short revision codename in the visible title and changelog.
 
+## Platform limits found 2026-12-01 (source analysis, not device-tested)
+See `docs/design/README.md`. At the pinned commit the Android build does not compile or run an imported `.hnmod`'s Rust code; a compiled build would lack `mod_screen*` and `camera`; touch taps skip mod mouse hooks. These override the "supports" statements below. The delivery route awaits the owner's decision. Issue #2 mockups are in `docs/design/`; no revision 8 has been built.
+
 ## Product
 A unified, modular client-side enhancement suite for Horizon Android. Use original Horizon PvP+ branding; the supplied discontinued-client image is a design reference only.
 
@@ -19,7 +22,7 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 - Supported implementation is a native Rust trait mod / mixin bundle built by Horizon. The legacy `horizon-mod-sdk` WASM route is not the production path.
 - Native bundle is `.hnmod`, distinct from `.hmod`. Import/open the `.hnmod` through the documented native-mod flow; Horizon compiles it into the selected game build. Do not patch or replace the APK.
 - Native mods are privileged code with the game's rights and require explicit user trust. Never build/trust/install without the user reviewing and approving the source.
-- API 111 supports the mod-owned screen, screen rendering/input, global key events and HUD drawing. Android touch is routed through pointer/mouse events, but actual device behavior still needs validation.
+- The API 111 trait declares the mod-owned screen, screen input, key events and HUD drawing. The pinned client does not implement the mod-screen methods, and synthetic touch input skips the screen mouse hooks (`docs/design/README.md`).
 
 ## Implemented in source (not yet device-verified)
 - Mod-owned glass-style screen with seven categories, 15 catalog entries, category/module selection, header-X close and Escape close.

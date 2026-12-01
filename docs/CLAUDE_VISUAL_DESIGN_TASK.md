@@ -79,3 +79,9 @@ The mockups must correspond to the implemented UI. If a visual element cannot be
 - Right Ctrl, module toggles, search, HUD anchors and simultaneous LMB+RMB behavior have code-level verification.
 - CI passes and package is produced.
 - No false claims of device verification. Device testing remains a separate acceptance stage.
+
+## Status (2026-12-01)
+
+- Delivered: mockups, renderer, and the limitations report in [design/README.md](design/README.md).
+- Not delivered: native implementation, new tests, revision 8, CI run and artifact. No device testing.
+- Blocked on the owner's choice of delivery route, for the reasons in the report.

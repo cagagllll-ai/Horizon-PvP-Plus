@@ -1,6 +1,6 @@
 # Horizon PvP+ module catalog
 
-This is the intended unified catalog. Entries describe planned client-side features, not completed functionality. Modules remain **planned/inactive** until they have a real native implementation, a successful build, and a device test. Keystrokes, Mouse Buttons, CPS, FPS, Coordinates and Direction Compass have source implementations; they are not yet device-verified.
+This is the intended unified catalog. Entries describe planned client-side features, not completed functionality. Modules remain **planned/inactive** until they have a real native implementation, a successful build, and a device test. Keystrokes, Mouse Buttons, CPS and FPS have source implementations; they are not device-verified. Coordinates and Direction Compass have source code that cannot work at the pin. No native module reaches the stock Android build at the pin; see `docs/design/README.md`.
 
 ## Combat
 
@@ -36,8 +36,8 @@ This is the intended unified catalog. Entries describe planned client-side featu
 
 | Module | Intended behavior | Constraints |
 |---|---|---|
-| Coordinates | Display position and facing | Source implemented using the client camera snapshot; device verification pending; read-only |
-| Direction Compass | Cardinal/intercardinal heading indicator | Source implemented using camera yaw; device verification pending; read-only |
+| Coordinates | Display position and facing | Blocked at the pin: source calls `Host::camera`, which the client does not implement; read-only |
+| Direction Compass | Cardinal/intercardinal heading indicator | Blocked at the pin for the same reason as Coordinates; read-only |
 
 ## Misc
 

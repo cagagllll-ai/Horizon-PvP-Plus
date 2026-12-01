@@ -4,7 +4,9 @@ A unified, modular client-side enhancement suite for Horizon Android. The visual
 
 ## Current status
 
-**In-game test candidate / not a finished client release.** The latest GitHub Actions run passed Rust formatting, bundle metadata validation, `cargo check`, crate tests, source `.hnmod` packaging and artifact upload. The artifact is a source bundle; Horizon's Android build service must still compile it, and the screen has not yet been tested on-device.
+**Not working as a native mod on the reported Android version, based on source analysis.** CI checks and packages the source `.hnmod`, but the pinned Android client does not compile or run its Rust code. See [design mockups and platform limits](docs/design/README.md). Nothing here has been verified on a device.
+
+![Menu design mockup](docs/design/menu-landscape.png)
 
 ## Target compatibility
 
@@ -16,13 +18,11 @@ The target's current documented code-mod system is native Rust trait mods. Legac
 
 ## Prototype
 
-Path: `native/horizon_pvp_plus/`
+Path: `native/horizon_pvp_plus/` (revision 7)
 
-- Contains source hooks intended to open the mod-owned screen through `/horizonpvp`; the user's first device test returned `Unknown or incomplete command`, so runtime opening is currently broken/unverified.
-- Right Ctrl is the intended toggle but is not yet implemented in the current source.
-- Draws a dark glass-style UI with categories, module list and selected-module details.
-- Handles category and module selection clicks.
-- Module toggles are placeholders; no gameplay/HUD feature is claimed complete.
+- Source for a custom menu, `/horizonpvp`, a Right Ctrl toggle and HUD modules.
+- The menu, command and toggle depend on host methods the pinned client does not implement.
+- Planned catalog entries have no behavior.
 
 ## Validation
 

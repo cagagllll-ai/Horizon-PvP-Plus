@@ -15,6 +15,7 @@ Read these files in this order:
 
 ## Current verified reality (2026-12-01)
 
+- **Read docs/design/README.md first.** Source analysis at the pin shows the Android build does not compile or run an imported `.hnmod`'s Rust code, the client lacks the mod-screen and camera host methods, and touch taps skip mod mouse hooks. Where bullets below say the screen, command, toggle, coordinates or compass are implemented, that means source only; they cannot work at this pin.
 - Product: Horizon PvP+, a unified native client-side enhancement suite for Horizon Android.
 - Target Horizon source: GoyDevv/Horizon-Android at `f1a105d2745a866fe287a8159738c0a20421f772`.
 - Native bundle: `native/horizon_pvp_plus/`, mod ID `horizon_pvp_plus`, hook API requirement 111.
