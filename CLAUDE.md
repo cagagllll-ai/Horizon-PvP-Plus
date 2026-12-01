@@ -18,7 +18,7 @@ Read these files in this order:
 - Product: Horizon PvP+, a unified native client-side enhancement suite for Horizon Android.
 - Target Horizon source: GoyDevv/Horizon-Android at `f1a105d2745a866fe287a8159738c0a20421f772`.
 - Native bundle: `native/horizon_pvp_plus/`, mod ID `horizon_pvp_plus`, hook API requirement 111.
-- Latest source commit: `f1cab61bc06fe849293cf17c357a12a857e64b40` (v0.1.4 revision 3, formatted search and scroll hooks).
+- Latest source commit: `86c79fa568e97680a1e62cbcf2a5b0c633715f0e` (v0.1.4 revision 6, Mouse Buttons module and detail toggles).
 - The source includes a mod-owned glass-style screen, category/module navigation, Escape/X close, a `/horizonpvp` command route, and a Right Ctrl key-down toggle using API 111 `Hooks::key`.
 - The user previously reported `/horizonpvp` as "Unknown or incomplete command". That runtime issue is not proven resolved until the correct compiled native build is selected and the hook is tested on-device.
 - Source-implemented HUD features: keystrokes (W/A/S/D/Space), local LMB/RMB pressed indicators, rolling one-second CPS, and an optional rolling one-second FPS counter.
@@ -27,7 +27,7 @@ Read these files in this order:
 - Command handling returns `Flow::Continue` when the screen cannot be opened instead of silently consuming the command.
 - The Right Ctrl hook is global and not cancellable. Do not claim it consumes the key or cannot conflict with vanilla key mappings.
 - Latest native API CI run `46498347830` passed formatting, metadata validation, `cargo check`, and crate tests.
-- Latest source bundle package run `46498347905` passed and uploaded artifact `horizon-pvp-plus-hnmod`.
+- Latest revision 6 package run `46578175938` passed and uploaded artifact `Horizon-PvP-Plus_v0.1.4_rev6` (artifact ID `15453487430`). API validation run `46578175836` is in progress.
 - CI proves source compilation/tests and archive packaging only. It does not prove Horizon's Android build service succeeded, that the active game instance contains the native library, or that hooks/UI work on the user's device.
 - The user's previously reported launcher build was Horizon Android `1.0.1-dev.119`; confirm the actual installed build before relying on runtime behavior.
 
