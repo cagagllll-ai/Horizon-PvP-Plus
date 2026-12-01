@@ -1,7 +1,7 @@
 # Horizon PvP+ — Project State
 
 ## Current revision
-- **v0.1.4 · Revision 2 — Mobile UI & Input Polish**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
+- **v0.1.4 · Revision 3 — Search & Scroll**. Every code revision must increment the native bundle metadata, Cargo crate version and visible Mods-list title. Include a short revision codename in the visible title and changelog.
 
 ## Product
 A unified, modular client-side enhancement suite for Horizon Android. Use original Horizon PvP+ branding; the supplied discontinued-client image is a design reference only.
@@ -34,14 +34,14 @@ Design: `CLIENT_DESIGN.md`. GUI feasibility: `docs/GUI_FEASIBILITY.md`.
 
 ## Still planned / unverified
 - The remaining catalog entries (custom crosshair, hit feedback, sprint/sneak, armor, potion, hitboxes, damage indicators, ping and profiles) are not implemented gameplay/HUD modules. Their menu entries remain placeholders.
-- No module search, module-list scrolling or persistent profiles. The menu window has a session-only header drag offset.
+- Module search uses the screen character hook and keyboard Backspace/Enter; module-list scrolling uses the screen scroll hook. No persistent profiles. The menu window has a session-only header drag offset.
 - The earlier user test showed `Unknown or incomplete command` for `/horizonpvp`. It is not yet proven whether the cause was a missing/incorrect native build selection or hook registration/dispatch.
 - Need to verify the launcher's Native build status for the selected instance, successful Compile result, and that the selected instance contains `horizon_pvp_plus`.
 - Need on-device tests for Right Ctrl, command registration, screen render/taps, Escape/back, rotation, HUD alignment, keyboard/IME and sustained performance.
 - Do not infer that a Mods row marked ACTIVE means the selected game instance is running the compiled native build.
 
 ## Revision history
-- `v0.1.4 Revision 2 — Mobile UI & Input Polish`: includes the touch-sized Client Settings layout, non-left/outside click passthrough, larger aligned glass keycaps, opt-in coordinates and eight-way compass HUD modules, plus compass-direction unit tests. Package artifact `Horizon-PvP-Plus_v0.1.4_rev2` was uploaded; final API validation is pending.
+- `v0.1.4 Revision 3 — Search & Scroll`: adds a searchable module list, Backspace and clear control, scroll-wheel list navigation, and filtered-selection handling on top of the mobile UI and HUD modules. Package/API validation for this revision is pending.
 - `v0.1.3 Revision 1 — Keybind & Settings`: corrected key tuple order, interactive client settings, HUD alignment correction and revisioned bundle name. Requires fresh Horizon native compile and device verification.
 - `v0.1.1 — Touch Access`: version bump across package metadata and visible Mods title; includes the touch-launch settings action. Requires a fresh Horizon native compile and device verification.
 
