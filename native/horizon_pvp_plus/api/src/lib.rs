@@ -213,7 +213,7 @@ impl HorizonPvpPlus {
         }
 
         let selected = SELECTED_MODULE.load(Ordering::Relaxed);
-        let settings_x = left + nav_w + list_w + 42.0;
+        let settings_x = if panel_w < 500.0 { left + nav_w + 26.0 } else { left + nav_w + list_w + 42.0 };
         if category == 6 {
             host.text(
                 event.batch,
@@ -272,9 +272,10 @@ impl HorizonPvpPlus {
                 ),
                 format!("HUD Position: {}", Self::hud_position(host)),
             ];
+            let row_gap = if panel_w < 500.0 { 38.0 } else { 48.0 };
             for (i, label) in rows.iter().enumerate() {
-                let y = body_y + 62.0 + i as f32 * 48.0;
-                let row_w = (panel_w - nav_w - list_w - 66.0).max(90.0);
+                let y = body_y + 62.0 + i as f32 * row_gap;
+                let row_w = if panel_w < 500.0 { (panel_w - nav_w - 42.0).max(90.0) } else { (panel_w - nav_w - list_w - 66.0).max(90.0) };
                 host.fill(event.batch, [settings_x, y - 7.0, row_w, 38.0], 0xAA272C46);
                 host.fill(
                     event.batch,
@@ -504,7 +505,7 @@ impl HorizonPvpPlus {
                 event.batch,
                 "S",
                 start_x + key_w + gap,
-                top_y + key_w,
+                top_y + 26.0,
                 key_w,
                 KEY_S.load(Ordering::Relaxed),
                 pulse,
@@ -515,7 +516,7 @@ impl HorizonPvpPlus {
                 event.batch,
                 "D",
                 start_x + (key_w + gap) * 2.0,
-                top_y + key_w,
+                top_y + 26.0,
                 key_w,
                 KEY_D.load(Ordering::Relaxed),
                 pulse,
@@ -931,12 +932,13 @@ impl Hooks for HorizonPvpPlus {
         }
 
         if CATEGORY.load(Ordering::Relaxed) == 6
-            && mouse_x >= left + nav_w + list_w + 36.0
+            && mouse_x >= (if panel_w < 500.0 { left + nav_w + 20.0 } else { left + nav_w + list_w + 36.0 })
             && mouse_x <= left + panel_w - 12.0
             && mouse_y >= body_y + 55.0
-            && mouse_y <= body_y + 55.0 + 6.0 * 48.0
+            && mouse_y <= body_y + 55.0 + 6.0 * (if panel_w < 500.0 { 38.0 } else { 48.0 })
         {
-            let row = ((mouse_y - body_y - 55.0) / 48.0).floor() as usize;
+            let row_gap = if panel_w < 500.0 { 38.0 } else { 48.0 };
+            let row = ((mouse_y - body_y - 55.0) / row_gap).floor() as usize;
             match row {
                 0 => host.set_setting(
                     MOD_ID,
