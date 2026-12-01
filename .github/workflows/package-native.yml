@@ -32,6 +32,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Horizon-PvP-Plus_v0.1.3_rev1
-          path: dist/Horizon-PvP-Plus_v0.1.2_rev1.hnmod
+          path: dist/Horizon-PvP-Plus_v0.1.3_rev1.hnmod
           if-no-files-found: error
           retention-days: 14
